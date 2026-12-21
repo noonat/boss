@@ -1,15 +1,15 @@
-# boss
+# Boss
 
-boss is where tasks are started, agents are talked to, and what needs a person
+Boss is where tasks are started, agents are talked to, and what needs a person
 is visible across all of them. Underneath, it builds each task's workspace: one
 folder with a worktree per repo, all on one branch, plus the plan that
 describes the work, and it lands the work when the task is done.
 
-boss uses two standalone tools and is not part of either: ratchet drives plans
-and their gates, and eyeball is where a person reviews an agent's work.
+Boss uses two standalone tools and is not part of either: Ratchet drives plans
+and their gates, and Eyeball is where a person reviews an agent's work.
 
 No code exists yet. The requirements are being written first, so that a fresh
-agent can implement boss from this repository alone.
+agent can implement Boss from this repository alone.
 
 **This file is an index.** It holds pointers, and rules short enough for one
 line.
@@ -30,7 +30,7 @@ into `docs/voice.md` before this repository is published, so it travels.
 ## Terms
 
 A **task** is the unit an agent works, with one workspace. A **plan** is
-ratchet's file of **steps** and **todos**. A **subagent** is a worker an agent
+Ratchet's file of **steps** and **todos**. A **subagent** is a worker an agent
 starts. Never call it a task.
 
 ## Rules that fit on one line
@@ -38,5 +38,5 @@ starts. Never call it a task.
 - Write every requirement in new words. Quote no earlier tool's code, identifiers or text.
 - Cite the measurement, not the file path: paths outside this repository break.
 - A rejected alternative is the only form a past failure takes in these documents.
-- Read only this repository, its plan folder `../specs/boss/`, ratchet, eyeball and public sources. An uncommitted `.claude/settings.local.json` denies the rest on this machine.
+- Read only this repository, its plan folder `../specs/boss/`, Ratchet, Eyeball and public sources. An uncommitted `.claude/settings.local.json` denies the rest on this machine.
 - Open questions live in one file, `docs/open-questions.md`, and nowhere else.
