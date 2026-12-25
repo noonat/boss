@@ -9,7 +9,8 @@ and questions that are still open are in [open-questions.md](open-questions.md).
 
 **Starting agents and following tasks.** The core prepares a workspace, and a
 user or a program starts the agent in it. The runner is a later layer that uses
-the core, and the core never depends on it (see [overview.md](overview.md)).
+the core, and the core never depends on it (see
+[runner-overview.md](runner-overview.md)).
 
 **Checking pull requests on a timer.** The core has no process that keeps
 running. It finds out that a pull request was merged when a sync, a landing, a
@@ -17,15 +18,15 @@ removal or `boss workspace show` looks (LAND-8). A workspace based on that work
 moves only when its own sync or landing runs (WORK-9, LAND-9).
 
 **Notifying the user.** A command prints its result and exits. Eyeball notifies
-the user of its own reviews. Whether the runner sends other messages is an open
-question (see [open-questions.md](open-questions.md)).
+the user of its own reviews, and the runner of everything else that waits for
+the user.
 
 **A server.** Each command runs, prints and ends. A server is needed once
 something has to follow many agents at once, which is the runner's work.
 
 **Choosing what to work on next.** `boss project show` lists the plans and their
-status (HOME-6). Which one to start is the decision of the user or of the
-runner.
+status (HOME-6). The user decides which one to start, and the runner's
+assistants can help.
 
 ## Belongs to another tool
 

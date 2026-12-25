@@ -1,7 +1,8 @@
 # Boss's requirements
 
-These documents specify Boss's core. Together with Ratchet's requirements, they
-are meant to be enough to build it from.
+These documents specify Boss's core, and begin to specify its runner. Together
+with Ratchet's requirements, the core's documents are meant to be enough to
+build it from. The runner has only an overview so far.
 
 ## Reading order
 
@@ -22,6 +23,7 @@ it.
 | [commands.md](commands.md) | CMD | Commands, flags, refusals and JSON output |
 | [engineering.md](engineering.md) | BLD | How the code is built and tested |
 | [out-of-scope.md](out-of-scope.md) | | What the core leaves out, and why |
+| [runner-overview.md](runner-overview.md) | O3, O4, P5 to P7 | The runner's terms, its tasks and assistants, who may do what, and the states of a task |
 | [open-questions.md](open-questions.md) | | Every question that is not decided |
 
 ## How a requirement is written

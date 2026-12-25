@@ -81,7 +81,8 @@ could create a workspace and could not land it.
 | landed | The target contains the changes. With a pull request, this is after it is merged, not when it is opened. |
 
 A **task** is the runner's unit of work, and each task has one workspace. The
-core has no tasks.
+core has no tasks. [runner-overview.md](runner-overview.md) defines the runner's
+terms.
 
 ## A workspace
 
@@ -165,7 +166,7 @@ remote.
 An approval covers the exact changes on the workspace branch: the content of
 every changed file, measured from the commit the branch starts at on its target
 or base. Each code repository with changes needs its own approval, and landing
-needs all of them. An approval comes from one of two places:
+needs all of them. In the core, an approval comes from one of two places:
 
 - **An approved review in Eyeball.** Boss runs `eyeball check` with the starting
   commit and the branch's latest commit. The check passes when an approved
@@ -179,6 +180,10 @@ needs all of them. An approval comes from one of two places:
   Claude Code prompts the user before it runs. Ratchet installs the same kind of
   rule for acks (Ratchet's AGC-18). The prompt has not been tested yet, and
   other harnesses do not have it.
+
+The runner adds a third place, its own page, because the agents it starts have
+no session where Claude Code could ask
+([runner-overview.md](runner-overview.md)).
 
 **A change after the approval voids it.** That includes a rebase, because the
 branch then starts at a different commit.
