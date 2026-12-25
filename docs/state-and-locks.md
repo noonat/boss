@@ -226,15 +226,19 @@ deleting the lock of a running command can damage the index.
 writes an entry into the workspace's record: the operation, and for each branch
 it will move, the commit the branch is at, the base and the starting commit it
 will have afterwards, and later the commit Boss moved it to. The entry also has
-the process group and start time of the git command or gate that is running. The
+an ID for the operation, and the process group and start time of the git command
+that is running. Every program that Boss or Ratchet starts for the operation,
+gates included, gets the ID in the environment variable `BOSS_OPERATION`. The
 command removes the entry when it has finished or has put everything back.
 
 A later command that gets the workspace lock and finds an entry knows that the
 first one was killed. It then recovers by these rules:
 
 1. When the process group in the entry still runs, it waits up to 5 seconds, and
-   is then refused with the group's ID. The start time shows that the ID was not
-   given to another program since.
+   is then refused with the group's ID. The start time shows that the group's ID
+   was not given to another program since. On Linux it does the same for any
+   process that has the operation's ID in its environment
+   (`/proc/<pid>/environ`), and prints each one's process ID and command.
 2. It moves a branch back only when the branch is at the commit Boss moved it
    to, or is inside a rebase that Boss started. A branch that has any other
    commit stays where it is, and the output names the branch and both commits.
@@ -266,12 +270,17 @@ finished rebase was run again with the old starting commit, and git put two of
 the target's own commits on the branch.
 
 Git goes on when Boss is killed. In a test, a rebase was still running after its
-parent process was gone.
+parent process was gone. A gate can go on too, and could write files while a
+landing is undone, or run beside the gates of the next one. On macOS, Boss does
+not find a gate that was left running, because reading another process's
+environment there has not been tested.
 
 Landing is not put back automatically, because a part of it may be published
 already. The user should see that before anything moves.
 
 **Acceptance.**
+- On Linux, after a kill during a gate that sleeps, `land --undo` is refused and
+  names the gate's process, and works when the gate has ended.
 - For each row, a test kills Boss in the middle, runs the next command, and
   finds no lost commit or file.
 - A commit made after a killed landing is still on its branch after `land

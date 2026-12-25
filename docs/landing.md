@@ -186,9 +186,9 @@ next:
    that the approval covers differs between the starting commit and the target,
    it stops. The message names the file, and gives the git command that rebases
    the branch, for the agent to run before it asks for a new approval.
-3. Moves each code repository's own commits onto its target (`git rebase --onto
-   <target> <starting commit>`), unless LAND-7 says to leave it. The plan
-   repository's commits are rebased onto its target too.
+3. Moves each code repository's own commits onto its target (`git rebase
+   --no-update-refs --onto <target> <starting commit>`), unless LAND-7 says to
+   leave it. The plan repository's commits are rebased onto its target too.
 4. Does what `ratchet plan verify` does for the plan (Ratchet's GATE-14),
    through Ratchet's library. That runs the gates of every closed step again,
    except those whose earlier pass still holds.

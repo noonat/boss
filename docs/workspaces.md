@@ -359,7 +359,10 @@ repository, and for each one does the first of these that applies:
 
 A worktree that is on another branch, or on none, is left alone, and the output
 says which branch it is on. A rebase that stops on a conflict is aborted, so the
-branch is as it was, and the output lists the files in conflict.
+branch is as it was, and the output lists the files in conflict. Boss gives
+every rebase the option `--no-update-refs`. Tested with git 2.56.1 and the user
+setting `rebase.updateRefs`, a rebase without the option also moved another
+branch that pointed at one of the commits.
 
 Sync does not rebase a code branch onto a target that has only moved. Its output
 says how far behind the branch is.
