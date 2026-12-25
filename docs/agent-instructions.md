@@ -235,12 +235,14 @@ Bash(boss workspace approve *)
 Bash(boss ws approve *)
 Bash(boss workspace *--discard*)
 Bash(boss ws *--discard*)
+Bash(boss repo *--with-code*)
+Bash(boss repo *--land*)
 ```
 
-The same two forms, with `workspace` and with `ws`, are added for `--missing`,
-`--no-copies` and `--no-plan`. Boss adds only what is missing, so a second run
-changes nothing. A test reads the command table and fails when a command that
-needs a rule can be written, with an alias, in a way that no rule matches.
+For workspaces, the same two forms are added for `--missing`, `--no-copies` and
+`--no-plan`. Boss adds only what is missing, so a second run changes nothing. A
+test reads the command table and fails when a command that needs a rule can be
+written, with an alias, in a way that no rule matches.
 
 These commands accept their flags only after the last command word. `boss
 --workspace export workspace approve <ID>` is refused, and the message gives the
@@ -258,7 +260,9 @@ be asked to create one. The skill covers that case.
 An `ask` rule shows the user the exact command, with the ID, and the model
 cannot answer for them. The other three flags have rules because each one skips
 a check: whether files are lost (SAFE-7), whether ignored files are copied
-(SAFE-5), and whether gates run (LAND-4).
+(SAFE-5), and whether gates run (LAND-4). The two for `boss repo` are there
+because these settings decide whether changes need an approval or a pull request
+(CMD-2).
 
 This was tested with Claude Code 2.1.357 in `claude -p`, where nobody can
 answer, so a command that has to be asked about does not run. Except where the
@@ -286,7 +290,8 @@ The rules stop an agent that misunderstood, which is the case Boss is built for.
 
 **Acceptance.**
 - After `boss install`, the settings have a rule in both forms for `approve` and
-  for each of the four flags, and a second run reports nothing to add.
+  for each of the four flags, and the two for `boss repo`, and a second run
+  reports nothing to add.
 - `boss --workspace export workspace approve <ID>` and `boss workspace
   --workspace export approve <ID>` are refused and approve nothing.
 - Adding an alias for `workspace` without its rules fails a test.

@@ -122,7 +122,8 @@ changes:
 
 It then prints everything that would stop the landing, not only the first thing,
 and an ID for the approve command (LAND-2). It fetches, so that the answer is
-current. It exits 0 when a landing could start.
+current. It exits 0 when a landing could start or only the approval is missing
+(CMD-6).
 
 The agent shows this to the user when it asks for approval.
 

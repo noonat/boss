@@ -19,7 +19,7 @@ it. A document without a link is not written yet.
 | [destroying.md](destroying.md) | SAFE | Removing a workspace without losing work |
 | [agent-instructions.md](agent-instructions.md) | INST | What an agent is told, and when Claude Code asks the user |
 | [state-and-locks.md](state-and-locks.md) | LOCK | What Boss stores, and how several processes share it |
-| commands.md | CMD | Commands, flags, refusals and JSON output |
+| [commands.md](commands.md) | CMD | Commands, flags, refusals and JSON output |
 | engineering.md | BLD | How the code is built and tested |
 | out-of-scope.md | | What the core leaves out, and why |
 | [open-questions.md](open-questions.md) | | Every question that is not decided |

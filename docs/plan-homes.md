@@ -31,7 +31,8 @@ named `.`, and its subfolders belong to that project.
 **Reason.** Boss treats plan changes and code changes differently, because one
 needs approval to land and the other does not. It must not guess which one a
 repository holds, because a wrong guess could push code that nobody approved. So
-`with_code` has no default.
+`with_code` has no default. A workspace keeps the value it was created with, so
+a later change affects new workspaces only.
 
 `folder` is for a repository of plans shared by a team, where each member has a
 folder. Without it, every project would be written as `sam/export` instead of

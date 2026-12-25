@@ -59,11 +59,11 @@ it, and every command and message would have to say which name it means.
 
 **Requirement.** For each workspace, Boss stores its name, its folder, its
 branch, when it was created, the plan it was created for (HOME-3), and for each
-repository the target, the landing method, the base and the starting commit
-(WORK-4). Landing adds what it published (landing.md). The record is one file
-for each workspace in Boss's state folder (state-and-locks.md). Everything else
-that Boss says about a workspace is read from git, the plan and the files when
-it is asked (P4).
+repository the target, the landing method, whether it is a plan repository
+(HOME-1), the base and the starting commit (WORK-4). Landing adds what it
+published (landing.md). The record is one file for each workspace in Boss's
+state folder (state-and-locks.md). Everything else that Boss says about a
+workspace is read from git, the plan and the files when it is asked (P4).
 
 A command run inside a workspace, at any depth, applies to that workspace.
 `--workspace <name>` chooses another.
@@ -97,8 +97,9 @@ show the worktree's status.
 
 ### WORK-3. Creating a workspace either works or leaves nothing
 
-**Requirement.** `boss workspace create <name> --repo <name>...` does this in
-order (plan-homes.md adds the option that chooses the plans):
+**Requirement.** `boss workspace create <name>`, with one `--repo <repository>`
+for each repository, does this in order (plan-homes.md adds the option that
+chooses the plans):
 
 1. checks the name, the branch, the folder and each repository, and stops at the
    first problem
