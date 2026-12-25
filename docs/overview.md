@@ -7,8 +7,8 @@ works inside it, and nothing it does there affects another workspace or the
 user's own checkouts.
 
 This document defines the terms, who may do what, and the path of a workspace
-from creation to removal. Every other document uses them.
-[README.md](README.md) lists the other documents.
+from creation to removal. Every other document uses them. [README.md](README.md)
+lists the other documents.
 
 ## Objectives
 
@@ -24,8 +24,7 @@ Four principles apply everywhere:
 
 **P1. Work that exists in one place only is never discarded silently.** Boss
 refuses, keeps the work, or records where it was, and says which. Uncommitted
-files and unpushed commits are the common cases
-(destroying.md).
+files and unpushed commits are the common cases (destroying.md).
 
 **P2. A check that cannot be made counts as a problem found.** When Boss cannot
 tell whether a branch has unpushed commits, it reports that it does not know,
@@ -33,8 +32,8 @@ and treats the branch as if it had some. A guard that read "unknown" as "none"
 would pass exactly where it is needed.
 
 **P3. Boss never reads or changes the user's own checkouts.** It works from
-clones of its own. A commit in one of those checkouts
-reaches Boss only after it is pushed.
+clones of its own. A commit in one of those checkouts reaches Boss only after it
+is pushed.
 
 **P4. Git holds the facts about the work.** Branches, commits and trees are read
 from git each time. Boss stores only what git cannot say: which workspaces
@@ -141,7 +140,7 @@ changes, and are approved and landed with them.
 | Push or merge a code branch | yes | only through Boss, once it is approved | when asked, and approved |
 | Approve a landing | yes | only to pass on the user's word | records it |
 | Land an approved workspace | yes | yes | no |
-| Remove a workspace whose work is all safe | yes | yes | no |
+| Remove a workspace when no file would be lost | yes | yes | no |
 | Discard uncommitted files | yes | only to pass on the user's word | no |
 
 Two of these rules decide most of the design.
@@ -234,8 +233,8 @@ approval check does not cover them.
    opens a draft pull request. A repository's setting says which. With a pull
    request, the work has landed once the pull request is merged. The core does
    not poll for that. It checks when a sync or a landing command runs.
-6. **Remove.** Boss removes the worktrees and the folder once their work is safe
-   elsewhere.
+6. **Remove.** Boss removes the worktrees and the folder. It refuses when a file
+   would be lost, and keeps commits that are nowhere else in its clone.
 
 Boss stores no status for a workspace. Its state is what git, the plan and the
 approvals say when it is read. A stored status in one tool was removed again,

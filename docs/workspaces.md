@@ -70,8 +70,8 @@ A command run inside a workspace, at any depth, applies to that workspace.
 
 When a recorded folder is missing, Boss keeps the record and lists the workspace
 as missing. It says where the folder was, that moving it back restores the
-workspace, and which command removes the record. Boss has no command to move a
-workspace.
+workspace, and which command removes the record (SAFE-7). Boss has no command to
+move a workspace.
 
 **Reason.** An agent works in the folder and could delete or change a file
 there. A record elsewhere still says which branches the workspace used, which is

@@ -334,9 +334,9 @@ can get the same result with a sync.
 4. Merging the branch into the target with `git merge-tree` gives the target's
    own files (WORK-5).
 
-Boss checks this in a sync, in a landing and in `boss workspace show`. A sync or
-a landing that finds that work has landed writes it to the record, with the
-branch's commit. `show` does not write.
+Boss checks this in a sync, in a landing, in a removal and in `boss workspace
+show`. A sync, a landing or a removal that finds that work has landed writes it
+to the record, with the branch's commit. `show` does not write.
 
 When a pull request was merged and the branch has later commits, the last commit
 in the pull request becomes the starting commit. The next sync rebases the later

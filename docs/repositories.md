@@ -103,9 +103,10 @@ and adds it again.
 while a workspace uses the repository, and names those workspaces. It also
 refuses while the clone has a worktree whose folder exists, even one Boss has no
 record of, and names the folder. Last, it refuses while a branch in the clone
-has work that is not safe elsewhere, by the test in destroying.md, or when it
-cannot tell (P2), and names each branch. No flag overrides this. A user who does
-not want the commits deletes the branch with git.
+has work that is not safe (SAFE-3), while the clone has a stash or a kept commit
+(SAFE-4), or when it cannot tell (P2), and names each one. No flag overrides
+this. A user who does not want the commits deletes the branch, stash or ref with
+git.
 
 A command that finds a clone whose remote differs from the list stops and prints
 both, with the `boss repo edit` command that makes them agree.

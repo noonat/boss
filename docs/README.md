@@ -16,7 +16,7 @@ it. A document without a link is not written yet.
 | [workspaces.md](workspaces.md) | WORK | Creating, changing, syncing and inspecting a workspace |
 | [plan-homes.md](plan-homes.md) | HOME | Plan repositories, projects, and how a workspace gets its plans |
 | [landing.md](landing.md) | LAND | Approval, merging, pull requests, and work based on other work |
-| destroying.md | SAFE | Removing a workspace without losing work |
+| [destroying.md](destroying.md) | SAFE | Removing a workspace without losing work |
 | agent-instructions.md | INST | The file that tells an agent about its workspace |
 | state-and-locks.md | LOCK | What Boss stores, and how several processes share it |
 | commands.md | CMD | Commands, flags, refusals and JSON output |
