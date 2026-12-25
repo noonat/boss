@@ -13,7 +13,7 @@ it. A document without a link is not written yet.
 | --- | --- | --- |
 | [overview.md](overview.md) | O1, O2, P1 to P4 | What Boss is for, its terms, who may do what, and a workspace from creation to removal |
 | [repositories.md](repositories.md) | REPO | The list of repositories, the shared clones, and fetching |
-| workspaces.md | WORK | Creating, changing, syncing and inspecting a workspace |
+| [workspaces.md](workspaces.md) | WORK | Creating, changing, syncing and inspecting a workspace |
 | plan-homes.md | HOME | Plan repositories, projects, and how a workspace gets its plans |
 | landing.md | LAND | Approval, merging, pull requests, and work based on other work |
 | destroying.md | SAFE | Removing a workspace without losing work |

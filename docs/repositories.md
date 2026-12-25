@@ -168,6 +168,7 @@ fetches.
 | --- | --- | --- |
 | `remote.origin.followRemoteHEAD` | `always` | A change of the remote's default branch reaches the clone with the next fetch (REPO-8) |
 | `gc.reflogExpire` and `gc.reflogExpireUnreachable` | `never` | Removing a workspace reads its worktrees' reflogs to find branches an agent used (destroying.md), and git's cleanup would delete the old entries |
+| `gc.worktreePruneExpire` | `never` | Git's cleanup would forget a worktree whose folder is missing, and a folder that was moved by hand could not be moved back (WORK-2) |
 
 Remote branches are fetched to `refs/remotes/origin/`. `refs/heads/` holds only
 the branches Boss made for workspaces.
