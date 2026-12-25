@@ -226,10 +226,11 @@ usable, so no command has to check for a half-made one.
 ### REPO-7. One process at a time changes a clone
 
 **Requirement.** Boss holds a lock for the repository while git changes the
-clone: a fetch, adding or removing a worktree, creating or deleting a branch,
-and a push. It takes the lock for each git command, or for a short group that
-must not be separated, and never for a whole Boss command. Waiting prints which
-repository is waited for. The lock's form is defined in state-and-locks.md.
+clone: a fetch, adding or removing a worktree, creating or deleting a branch or
+another ref, changing the clone's configuration, and a push. It takes the lock
+for each git command, or for a short group that must not be separated, and never
+for a whole Boss command. Waiting prints which repository is waited for. The
+lock's form is defined in state-and-locks.md.
 
 Git commands that an agent runs in a worktree do not take this lock.
 
@@ -289,22 +290,26 @@ A target set by the user (landing.md) is used as written.
 ### REPO-9. A fetch happens when a command needs one, and at most four run at once
 
 **Requirement.** Boss fetches as part of a command: creating a workspace, adding
-a repository to one, syncing and landing. Each repository is fetched once in a
-command. At most four fetches run at a time in one command.
+a repository to one, syncing, landing (with `--check` too) and removing. `boss
+repo remove` fetches too. Each repository is fetched once in a command, and
+again when a landing starts over (LAND-6). At most four fetches run at a time in
+one command.
 
 Creating a workspace, or adding a repository to one, does not fetch a code
 repository again within five minutes of its last fetch, unless the branch it
-should start from is not in the clone. A plan repository is always fetched.
-Syncing and landing always fetch. A command that only shows information does not
-fetch unless it is given `--fetch`, where it has that flag (HOME-6), and says
-when each repository was last fetched.
+should start from is not in the clone. A plan repository is always fetched. The
+other three always fetch. A command that only shows information does not fetch
+unless it is given `--fetch`, where it has that flag (HOME-6), and says when
+each repository was last fetched.
 
 A fetch uses `--prune`, so a branch deleted on the remote is deleted from
 `refs/remotes/origin/`.
 
 When a fetch fails while a workspace is created, Boss stops the others and
 creates nothing. When one fails during a sync, the other repositories are still
-synced, and the command reports the failure and exits non-zero.
+synced, and the command reports the failure and exits non-zero. A landing stops
+before it changes anything. A removal goes on and keeps the branches (SAFE-3),
+and `boss repo remove` is refused.
 
 **Reason.** A fetch with nothing new is almost all connection time. In one
 measured case, five of them took 7.5 seconds one after another and 1.75 seconds

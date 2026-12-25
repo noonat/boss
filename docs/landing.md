@@ -197,11 +197,12 @@ next:
 
 This happens in the workspace's own worktrees. When any step fails or is
 cancelled, Boss puts each branch that is not published back at its approved
-commit with `git reset --keep`. Git refuses this when someone has edited a file
-that the rebase changed. Boss then leaves that worktree as it is and names the
-file. After it is dealt with, `boss workspace land --undo` puts the branch back.
-The same command does it after a landing that was killed, and until then a new
-landing and a sync are refused.
+commit with `git reset --keep`. It does this only when the branch is still at
+the commit Boss moved it to (LOCK-7), so a commit made since stays. Git refuses
+this when someone has edited a file that the rebase changed. Boss then leaves
+that worktree as it is and names the file. After it is dealt with, `boss
+workspace land --undo` puts the branch back. The same command does it after a
+landing that was killed, and until then a new landing and a sync are refused.
 
 A rebase that stops on a conflict is aborted. The message says that the agent
 can rebase and resolve it, and that the result needs a new approval.
@@ -249,12 +250,14 @@ A push to a target is never forced. When it is refused because the target moved
 again, Boss puts the unpublished branches back and starts again from step 2 of
 LAND-5, up to three times in all.
 
-After each push, Boss records the commit, the target and the time. When a later
-repository fails, the ones already published stay. The output says which landed,
-which did not, and why. The exit code is not zero. Running it again skips a
-repository whose recorded commit is still the branch's latest one and, with the
-pull request method, whose pull request exists. When the push worked and opening
-the pull request failed, it only opens the pull request.
+Before each push, Boss records the commit it will push, and after it the target
+and the time. When a landing was killed between the two, `boss workspace land
+--undo` and the next landing ask the remote whether the commit arrived. When a
+later repository fails, the ones already published stay. The output says which
+landed, which did not, and why. The exit code is not zero. Running it again
+skips a repository whose recorded commit is still the branch's latest one and,
+with the pull request method, whose pull request exists. When the push worked
+and opening the pull request failed, it only opens the pull request.
 
 **Reason.** Between the gates and the push, another workspace can land. Git
 refuses the push because it is not a fast-forward, and the gates then have to
@@ -348,7 +351,7 @@ landing opens a new one.
 and the core has no process that watches for it.
 
 The fourth test needs no network and no GitHub, and finds a squash merge. It
-does not hold for ever. In a test with git 2.56.1, the check said yes after the
+does not hold forever. In a test with git 2.56.1, the check said yes after the
 squash merge, and no after a later commit on the target changed the same line.
 The record keeps the first answer.
 

@@ -195,7 +195,8 @@ where the copies are, and names what was deleted and not copied, with one line
 for each folder.
 
 The first Boss command that changes something after 30 days deletes the copies,
-and the workspace's gate logs (INST-3). `--no-copies` makes none.
+and the workspace's logs, which the removal put beside them. `--no-copies` makes
+none.
 
 **Reason.** An ignored file can be the only copy of something typed by hand,
 such as local settings and passwords. Tested with git 2.56.1, `git worktree
@@ -226,9 +227,9 @@ everything, and use the space of every installed package until it was emptied.
 1. marks the workspace's record as being removed, with every branch it found and
    its latest commit
 2. makes the refs and copies of SAFE-4 and SAFE-5
-3. checks every worktree and the workspace folder again, for changed files and
-   for new commits, and stops when it finds any. When the check passes, it
-   writes that to the record
+3. checks every worktree and the workspace folder again, for changed files, new
+   commits and a run that has started, and stops when it finds any. When the
+   check passes, it writes that to the record
 4. deletes each worktree's folder, and then clears git's registration
 5. deletes the branches that are safe, each only if it is still at the recorded
    commit (`git update-ref -d`)
