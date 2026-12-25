@@ -1,9 +1,8 @@
 # Open questions
 
-Every open question about Boss is here and nowhere else, because a copy in
-another document would not be updated when the question is answered. When one is
-answered, the answer goes into the document it belongs in and the entry is
-deleted.
+This file lists the questions about Boss that are not decided yet. Once a
+question is decided, the decision is written into the document it affects, and
+the question is removed from this file.
 
 ## Reaching the user away from the desk
 

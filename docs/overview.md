@@ -59,9 +59,9 @@ waiting for the user. The runner depends on the core, and the core never depends
 on the runner, so the core is complete for a user or an agent who works from a
 terminal.
 
-One layer was rejected. In one tool, the rules for merging and for stacked work
-were in the server that ran agents, so its command line could create a workspace
-and could not land it.
+One layer was rejected. In one tool, merging was approved through the server
+that ran agents, and no command could do it. A user who worked from a terminal
+could create a workspace and could not land it.
 
 ## The nouns
 
@@ -77,7 +77,8 @@ and could not land it.
 | target | The branch a repository's work lands on: its default branch or a project branch. |
 | base | What a workspace's branch was cut from: the target, a branch on the remote, or another workspace. |
 | approval | A user's agreement to land one exact version of a workspace's changes. |
-| landing | Putting approved changes on the target, by merging or through a pull request. |
+| landing | Bringing approved changes to the target, by merging or through a pull request. |
+| landed | The target contains the changes. With a pull request, this is after it is merged, not when it is opened. |
 
 A **task** is the runner's unit of work, and each task has one workspace. The
 core has no tasks.
@@ -161,29 +162,59 @@ remote.
 
 ## Approval
 
-An approval names, for each code repository in the workspace, the commit the
-changes are measured from and the exact content of every file they change. It
-comes from one of two places:
+An approval covers the exact changes on the workspace branch: the content of
+every changed file, measured from the commit the branch starts at on its target
+or base. Each code repository with changes needs its own approval, and landing
+needs all of them. An approval comes from one of two places:
 
-- **An approved review in Eyeball.** Boss asks Eyeball whether an approved
-  review covers the changes (`eyeball check`). It compares every changed file.
+- **An approved review in Eyeball.** Boss runs `eyeball check` with the starting
+  commit and the branch's latest commit. The check passes when an approved
+  review started from the same commit and holds the same files. A review covers
+  one repository, so changes in two code repositories need two reviews. The
+  agent opens each with `--base` set to the starting commit, because Eyeball
+  otherwise measures from the latest commit and the check would never pass.
 - **The session.** The agent shows the user what will land, the user agrees, and
-  the agent records it with Boss's approve command. Claude Code asks the user
-  before that command runs, as it does for an ack (Ratchet's STA-3).
+  the agent runs Boss's approve command, which records the starting commit and
+  the latest commit. Boss installs an `ask` rule for that command, so that
+  Claude Code prompts the user before it runs. Ratchet installs the same kind of
+  rule for acks (Ratchet's AGC-18). The prompt has not been tested yet, and
+  other harnesses do not have it.
 
-**A change after the approval voids it.** Boss compares contents, not commit
-IDs, so a rebase that leaves every changed file with its approved content keeps
-the approval. When the target has changed one of those files, the rebased file
-is new content, and the user has to see it.
+**A change after the approval voids it.** That includes a rebase, because the
+branch then starts at a different commit.
 
-**The accepted risk:** the target may have changed other files that the work
-depends on. The approved files are then the same, and the result may still be
-broken. So Boss runs the plan's gates again on the rebased tree before it lands
-it (landing.md).
+**Landing checks the approval before it rebases.** The target has usually moved
+since the review. In one command, Boss does each of these for every repository
+before it starts the next:
 
-Tying an approval to a commit ID was rejected. Work on a busy repository is
-rebased often, and most rebases change nothing the user looked at, so the user
-would approve the same files again each time.
+1. Check the approval, on the branch as the user approved it.
+2. Fetch the target, and stop if any approved file differs between the starting
+   commit and the target, because the combined file would be new to the user.
+3. Rebase the branch onto the target.
+4. Run the plan's gates on the rebased repositories together.
+5. Merge the branch, or push it and open a draft pull request.
+
+After a failure, Boss puts each branch that was not merged or pushed back at its
+approved commit, so its approval still holds for the next attempt. The next
+attempt skips a repository whose changes are already on the target or in an open
+pull request.
+
+The gates run again because the target may have changed other files that the
+work depends on. Every approved file is then as the user saw it, and the result
+can still be broken.
+
+The cost is that a rebase outside the landing command needs a new approval, even
+when no approved file changed. This mostly affects a workspace based on another
+one, when a sync rebases it after its base has landed. The alternative was for
+Boss to store the content hash, mode and deletion of every approved file, and
+compare them after any rebase. It was rejected because it adds a second record
+of the approval to save a review in a less common case.
+
+**The user sees the text that will be published.** Commit messages, and the
+title and description of a pull request, are not files, so a review does not
+show them. The landing command prints them with `--check`, which changes
+nothing, and the agent shows them to the user when it asks for approval. The
+approval check does not cover them.
 
 ## The path of a workspace
 
@@ -194,12 +225,15 @@ would approve the same files again each time.
 2. **Work.** An agent or a user works through the plan with Ratchet, and commits
    as the project's settings say. Repositories can be added and removed.
 3. **Sync.** On request, Boss fetches and moves each branch forward where that
-   loses nothing. It never pushes.
+   loses nothing. It also rebases a workspace whose base has landed. It never
+   pushes.
 4. **Approve.** The user approves the changes, in Eyeball or in the session.
 5. **Land.** Boss checks that the plan is ready to land (Ratchet's term), that
-   the approval covers the changes and that nothing is uncommitted. It then
-   rebases onto the target, runs the gates, and merges or opens a draft pull
-   request. A repository's setting says which.
+   the changes in every code repository are approved and that nothing is
+   uncommitted. It then rebases onto the target, runs the gates, and merges or
+   opens a draft pull request. A repository's setting says which. With a pull
+   request, the work has landed once the pull request is merged. The core does
+   not poll for that. It checks when a sync or a landing command runs.
 6. **Remove.** Boss removes the worktrees and the folder once their work is safe
    elsewhere.
 
@@ -208,12 +242,16 @@ approvals say when it is read. A stored status in one tool was removed again,
 because the plan already said how far the work was.
 
 **A workspace can be based on another one.** Work that depends on unfinished
-work is cut from that workspace's branch. It lands after its base, and when the
-base lands, Boss rebases it onto the target. Boss follows only a base it was
-told about. Detecting a stack that an agent built by hand was rejected, because
-Boss would have to guess the base from the commits two branches share.
+work is cut from that workspace's branch. It lands after its base. Once the base
+has landed, the next sync or landing command rebases it onto the target. A sync
+does this without checking an approval, so an approval given earlier no longer
+holds. The landing command checks first, and keeps it. An open pull request is
+not enough, because the target does not have the base's changes yet. Boss
+follows only a base it was told about. Detecting a stack that an agent built by
+hand was rejected, because Boss would have to guess the base from the commits
+two branches share.
 
 **Landing several repositories is not atomic.** Git has no transaction across
 remotes. Boss checks all of them before it changes the first, lands them in a
 fixed order, and after a failure says which landed and which did not. Running
-the command again lands the rest.
+the command again continues with the rest.
