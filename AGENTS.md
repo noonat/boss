@@ -18,7 +18,7 @@ line.
 
 | Doing                     | Read                                                |
 | ------------------------- | --------------------------------------------------- |
-| anything                  | this file; the requirements in `docs/` as they land |
+| anything                  | this file; [docs/README.md](docs/README.md)         |
 | picking up work           | [specs/boss/TODO.md](../specs/boss/TODO.md)         |
 | noting an idea, not doing | [specs/boss/TODO.md](../specs/boss/TODO.md)         |
 
