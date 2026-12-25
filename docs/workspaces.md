@@ -58,10 +58,12 @@ it, and every command and message would have to say which name it means.
 ### WORK-2. Boss keeps a small record of each workspace, outside it
 
 **Requirement.** For each workspace, Boss stores its name, its folder, its
-branch, when it was created, and for each repository the target, the base and
-the starting commit (WORK-4). The record is one file for each workspace in
-Boss's state folder (state-and-locks.md). Everything else that Boss says about a
-workspace is read from git, the plan and the files when it is asked (P4).
+branch, when it was created, the plan it was created for (HOME-3), and for each
+repository the target, the landing method, the base and the starting commit
+(WORK-4). Landing adds what it published (landing.md). The record is one file
+for each workspace in Boss's state folder (state-and-locks.md). Everything else
+that Boss says about a workspace is read from git, the plan and the files when
+it is asked (P4).
 
 A command run inside a workspace, at any depth, applies to that workspace.
 `--workspace <name>` chooses another.
