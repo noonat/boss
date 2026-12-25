@@ -78,7 +78,7 @@ When anything has changed since, it refuses and prints the new list. It does not
 skip the other checks.
 
 `boss install` makes Claude Code ask the user before a command with `--discard`
-runs, as it does for an approval (LAND-2). The agent's instructions say to use
+runs, as it does for an approval (INST-5). The agent's instructions say to use
 it only when the user has said to discard the files.
 
 **Reason.** A plain `--force` accepts whatever is there when it runs, including
@@ -194,8 +194,8 @@ of one removal reach 20 MB, taking the smallest files first. The output says
 where the copies are, and names what was deleted and not copied, with one line
 for each folder.
 
-The first Boss command that changes something after 30 days deletes the copies.
-`--no-copies` makes none.
+The first Boss command that changes something after 30 days deletes the copies,
+and the workspace's gate logs (INST-3). `--no-copies` makes none.
 
 **Reason.** An ignored file can be the only copy of something typed by hand,
 such as local settings and passwords. Tested with git 2.56.1, `git worktree

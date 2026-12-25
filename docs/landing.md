@@ -80,9 +80,9 @@ printed. When anything it covers has changed since, the approve command refuses,
 and the agent has to show the user the new version. It also refuses while a
 worktree has uncommitted files.
 
-`boss install` adds a rule to Claude Code's settings that makes it ask the user
-before `boss workspace approve` runs. The agent's instructions say to run it
-only when the user has agreed to land the changes.
+`boss install` adds rules to Claude Code's settings that make it ask the user
+before `boss workspace approve` runs (INST-5). The agent's instructions say to
+run it only when the user has agreed to land the changes.
 
 **Reason.** Checking at the moment of landing, and not when the approval is
 given, is what makes a later change void it. Nothing has to watch the branch.
@@ -113,7 +113,7 @@ gives the reasons for accepting it in its overview, under "The ack channel".
 **Requirement.** `boss workspace land --check` prints, for each repository with
 changes:
 
-- its method, its target, and whether the target has moved
+- its method, its target, its starting commit, and whether the target has moved
 - each commit that would be published, with its whole message
 - the number of files and lines changed
 - for a pull request, its title and description, and whether it would be opened

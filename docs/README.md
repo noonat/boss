@@ -17,7 +17,7 @@ it. A document without a link is not written yet.
 | [plan-homes.md](plan-homes.md) | HOME | Plan repositories, projects, and how a workspace gets its plans |
 | [landing.md](landing.md) | LAND | Approval, merging, pull requests, and work based on other work |
 | [destroying.md](destroying.md) | SAFE | Removing a workspace without losing work |
-| agent-instructions.md | INST | The file that tells an agent about its workspace |
+| [agent-instructions.md](agent-instructions.md) | INST | What an agent is told, and when Claude Code asks the user |
 | state-and-locks.md | LOCK | What Boss stores, and how several processes share it |
 | commands.md | CMD | Commands, flags, refusals and JSON output |
 | engineering.md | BLD | How the code is built and tested |
