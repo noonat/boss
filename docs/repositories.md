@@ -294,8 +294,9 @@ command. At most four fetches run at a time in one command.
 Creating a workspace, or adding a repository to one, does not fetch a code
 repository again within five minutes of its last fetch, unless the branch it
 should start from is not in the clone. A plan repository is always fetched.
-Syncing and landing always fetch. A command that only shows information never
-fetches, and says when each repository was last fetched.
+Syncing and landing always fetch. A command that only shows information does not
+fetch unless it is given `--fetch`, where it has that flag (HOME-6), and says
+when each repository was last fetched.
 
 A fetch uses `--prune`, so a branch deleted on the remote is deleted from
 `refs/remotes/origin/`.

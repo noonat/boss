@@ -71,7 +71,7 @@ could create a workspace and could not land it.
 | clone | Boss's one bare copy of a repository on this machine. Every workspace's worktrees come from it. |
 | workspace | A folder for one piece of work, with one worktree for each repository in it. |
 | workspace branch | The branch every worktree of a workspace is on. It has the same name in each repository. |
-| plan repository | A repository that holds plans. A workspace's plan home (Ratchet's term) is a folder in one. |
+| plan repository | A repository that holds plans and no code. A workspace's plan home (Ratchet's term) is usually a folder in one, and can also be a folder in a code repository. |
 | project | A folder in a plan repository, such as one for each product. |
 | project branch | An optional branch, named for a project, that collects the work of several workspaces before it reaches the default branch. |
 | target | The branch a repository's work lands on: its default branch or a project branch. |
