@@ -17,12 +17,12 @@ and `repositories`, an object that maps each repository's name to its settings:
 | --- | --- |
 | `remote` | Required. The git remote. |
 | `description` | One line that tells an agent what the repository is for |
-| `plans` | Present when the repository holds plans (plan-homes.md) |
-| `land` | How approved changes reach the target (landing.md) |
+| `plans` | Present when the repository holds plans ([plan-homes.md](plan-homes.md)) |
+| `land` | How approved changes reach the target ([landing.md](landing.md)) |
 
 The file holds only what the user chose. Which workspaces exist, when a clone
 was last fetched and everything else that belongs to one machine is kept
-elsewhere (state-and-locks.md).
+elsewhere ([state-and-locks.md](state-and-locks.md)).
 
 An unknown key, or a version higher than the running Boss supports, is an error
 that names it. Boss then refuses every command that needs the list, and changes
@@ -112,8 +112,8 @@ A command that finds a clone whose remote differs from the list stops and prints
 both, with the `boss repo edit` command that makes them agree.
 
 **Reason.** Removing a workspace can leave a branch with unpushed commits in the
-clone, on purpose (destroying.md). The clone is then the only place that has
-them, so deleting it would lose work that Boss promised to keep.
+clone, on purpose ([destroying.md](destroying.md)). The clone is then the only
+place that has them, so deleting it would lose work that Boss promised to keep.
 
 The remotes can differ when the user edits the file or copies one from another
 machine. Boss cannot tell a repository that moved from a different repository
@@ -168,7 +168,7 @@ fetches.
 | Option | Value | Why |
 | --- | --- | --- |
 | `remote.origin.followRemoteHEAD` | `always` | A change of the remote's default branch reaches the clone with the next fetch (REPO-8) |
-| `gc.reflogExpire` and `gc.reflogExpireUnreachable` | `never` | Removing a workspace reads its worktrees' reflogs to find branches an agent used (destroying.md), and git's cleanup would delete the old entries |
+| `gc.reflogExpire` and `gc.reflogExpireUnreachable` | `never` | Removing a workspace reads its worktrees' reflogs to find branches an agent used ([destroying.md](destroying.md)), and git's cleanup would delete the old entries |
 | `gc.worktreePruneExpire` | `never` | Git's cleanup would forget a worktree whose folder is missing, and a folder that was moved by hand could not be moved back (WORK-2) |
 
 Remote branches are fetched to `refs/remotes/origin/`. `refs/heads/` holds only
@@ -230,7 +230,7 @@ clone: a fetch, adding or removing a worktree, creating or deleting a branch or
 another ref, changing the clone's configuration, and a push. It takes the lock
 for each git command, or for a short group that must not be separated, and never
 for a whole Boss command. Waiting prints which repository is waited for. The
-lock's form is defined in state-and-locks.md.
+lock's form is defined in [state-and-locks.md](state-and-locks.md).
 
 Git commands that an agent runs in a worktree do not take this lock.
 
@@ -276,7 +276,7 @@ it followed. The option was added in git 2.48. An older git ignores it, and a
 new workspace would then start from the old default branch with no error, for as
 long as that branch exists.
 
-A target set by the user (landing.md) is used as written.
+A target set by the user ([landing.md](landing.md)) is used as written.
 
 **Acceptance.**
 - A repository whose default branch is `trunk` works with no setting.

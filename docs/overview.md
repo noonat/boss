@@ -24,7 +24,8 @@ Four principles apply everywhere:
 
 **P1. Work that exists in one place only is never discarded silently.** Boss
 refuses, keeps the work, or records where it was, and says which. Uncommitted
-files and unpushed commits are the common cases (destroying.md).
+files and unpushed commits are the common cases
+([destroying.md](destroying.md)).
 
 **P2. A check that cannot be made counts as a problem found.** When Boss cannot
 tell whether a branch has unpushed commits, it reports that it does not know,
@@ -220,7 +221,7 @@ approval check does not cover them.
 1. **Create.** Boss fetches each repository and adds a worktree on the workspace
    branch, cut from the base. If any repository fails, nothing is left behind. A
    branch that already exists with work on it is continued, and Boss says so
-   (workspaces.md).
+   ([workspaces.md](workspaces.md)).
 2. **Work.** An agent or a user works through the plan with Ratchet, and commits
    as the project's settings say. Repositories can be added and removed.
 3. **Sync.** On request, Boss fetches and moves each branch forward where that
@@ -232,7 +233,8 @@ approval check does not cover them.
    uncommitted. It then rebases onto the target, runs the gates, and merges or
    opens a draft pull request. A repository's setting says which. With a pull
    request, the work has landed once the pull request is merged. The core does
-   not poll for that. It checks when a sync or a landing command runs.
+   not poll for that. It checks when a sync, a landing, a removal or `boss
+   workspace show` runs.
 6. **Remove.** Boss removes the worktrees and the folder. It refuses when a file
    would be lost, and keeps commits that are nowhere else in its clone.
 

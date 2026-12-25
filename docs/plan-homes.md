@@ -163,11 +163,12 @@ arguments. The pull puts its commits after the ones already on the target, and
 the push adds them to the target. Neither needs an approval. The workspace
 branch itself is never published.
 
-The agent's instructions (agent-instructions.md) say to pull and push after each
-plan commit. When Ratchet's `commits` setting is `user`, the agent commits only
-once the user says so, at the end of the plan (Ratchet's AGC-8), and nothing is
-shared before that. `boss workspace sync` pulls the same way, and never pushes.
-Landing pushes whatever is left (landing.md).
+The agent's instructions ([agent-instructions.md](agent-instructions.md)) say to
+pull and push after each plan commit. When Ratchet's `commits` setting is
+`user`, the agent commits only once the user says so, at the end of the plan
+(Ratchet's AGC-8), and nothing is shared before that. `boss workspace sync`
+pulls the same way, and never pushes. Landing pushes whatever is left
+([landing.md](landing.md)).
 
 When a pull stops on a conflict, the agent resolves it, and Ratchet's manual
 says how for a plan's record (Ratchet's CON-10). A sync aborts instead, and

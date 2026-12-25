@@ -144,8 +144,8 @@ command again, and finding the next.
 ### LAND-4. Landing starts only when the work is finished and approved
 
 **Requirement.** One command at a time can change a workspace
-(state-and-locks.md), and a landing is one command from start to end. `boss
-workspace land` refuses before it changes anything when:
+([state-and-locks.md](state-and-locks.md)), and a landing is one command from
+start to end. `boss workspace land` refuses before it changes anything when:
 
 - a worktree has uncommitted files, or an unfinished merge, rebase or
   cherry-pick
@@ -425,7 +425,7 @@ Changes made in those steps are approved and landed like any others. In the plan
 repository, they are pushed.
 
 When nothing is left to do, the output gives the command that removes the
-workspace (destroying.md).
+workspace ([destroying.md](destroying.md)).
 
 **Reason.** Steps after landing, such as installing the merged version and
 checking it, need the plan and often the code. A pull request can also need

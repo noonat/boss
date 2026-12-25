@@ -3,7 +3,8 @@
 A workspace is a folder with one git worktree for each repository a piece of
 work touches. This document covers creating, changing, syncing and inspecting
 one. [overview.md](overview.md) defines the terms and shows the layout. Landing
-and removal have their own documents, landing.md and destroying.md.
+and removal have their own documents, [landing.md](landing.md) and
+[destroying.md](destroying.md).
 
 ## What a workspace is
 
@@ -61,9 +62,10 @@ it, and every command and message would have to say which name it means.
 branch, when it was created, the plan it was created for (HOME-3), and for each
 repository the target, the landing method, whether it is a plan repository
 (HOME-1), the base and the starting commit (WORK-4). Landing adds what it
-published (landing.md). The record is one file for each workspace in Boss's
-state folder (state-and-locks.md). Everything else that Boss says about a
-workspace is read from git, the plan and the files when it is asked (P4).
+published ([landing.md](landing.md)). The record is one file for each workspace
+in Boss's state folder ([state-and-locks.md](state-and-locks.md)). Everything
+else that Boss says about a workspace is read from git, the plan and the files
+when it is asked (P4).
 
 A command run inside a workspace, at any depth, applies to that workspace.
 `--workspace <name>` chooses another.
@@ -98,8 +100,8 @@ show the worktree's status.
 ### WORK-3. Creating a workspace either works or leaves nothing
 
 **Requirement.** `boss workspace create <name>`, with one `--repo <repository>`
-for each repository, does this in order (plan-homes.md adds the option that
-chooses the plans):
+for each repository, does this in order ([plan-homes.md](plan-homes.md) adds the
+option that chooses the plans):
 
 1. checks the name, the branch, the folder and each repository, and stops at the
    first problem
@@ -142,7 +144,8 @@ any git command, and it would leave everything in place.
 ### WORK-4. A worktree starts from the target, a branch on the remote, or another workspace
 
 **Requirement.** By default, a new workspace branch starts at the latest fetched
-commit of the repository's target (landing.md). Two flags change that:
+commit of the repository's target ([landing.md](landing.md)). Two flags change
+that:
 
 - `--base <repository>=<branch>` starts one repository from a branch on the
   remote, such as a colleague's open pull request.
@@ -215,10 +218,10 @@ branch (P2). `--fresh` refuses instead of continuing, for a user who expects a
 new branch.
 
 **Reason.** Removing a workspace keeps a branch that has unpushed commits
-(destroying.md), and creating the workspace again is how the user gets back to
-them. Resetting the branch would remove those commits from it with no warning.
-In one tool, `git worktree add -B` did exactly that, and the user had to find
-the lost commits in the reflog.
+([destroying.md](destroying.md)), and creating the workspace again is how the
+user gets back to them. Resetting the branch would remove those commits from it
+with no warning. In one tool, `git worktree add -B` did exactly that, and the
+user had to find the lost commits in the reflog.
 
 Continuing every old branch would be wrong too. A short name such as `fix` is
 used again after its first work has landed, and the second workspace would start
@@ -314,15 +317,15 @@ manager. A repository that needs the speed can do this in its own setup command.
 rules of WORK-3 to WORK-7. When it fails, the workspace is as it was before.
 
 `boss workspace repo remove <repository>...` removes worktrees. It refuses when
-one has uncommitted files, by the rules in destroying.md, and checks all of them
-before it removes any. A branch with work is kept in the clone, so adding the
-repository again continues it. The last repository cannot be removed this way,
-because that is removing the workspace.
+one has uncommitted files, by the rules in [destroying.md](destroying.md), and
+checks all of them before it removes any. A branch with work is kept in the
+clone, so adding the repository again continues it. The last repository cannot
+be removed this way, because that is removing the workspace.
 
-Both commands update Boss's part of `AGENTS.md` (agent-instructions.md), and the
-repositories and plan folders in `ratchet.json`. Every other setting in
-`ratchet.json` stays, and Boss writes the file under Ratchet's lock (Ratchet's
-CON-1).
+Both commands update Boss's part of `AGENTS.md`
+([agent-instructions.md](agent-instructions.md)), and the repositories and plan
+folders in `ratchet.json`. Every other setting in `ratchet.json` stays, and Boss
+writes the file under Ratchet's lock (Ratchet's CON-1).
 
 **Reason.** An agent often finds during the work that another repository has to
 change. Creating a second workspace would split one piece of work into two that
@@ -350,8 +353,8 @@ repository, and for each one does the first of these that applies:
 
 | State of the branch | What sync does |
 | --- | --- |
-| A code repository whose base has landed | Rebases it onto the target (landing.md), and says so when that voids an approval |
-| A plan repository | Brings in the other changes to the plans (plan-homes.md) |
+| A code repository whose base has landed | Rebases it onto the target ([landing.md](landing.md)), and says so when that voids an approval |
+| A plan repository | Brings in the other changes to the plans ([plan-homes.md](plan-homes.md)) |
 | It has no changes, and the remote has no copy of it | Moves it to the latest commit of its base |
 | Its changes are all on the target, and so are the remote copy's | Moves it to the target, and prints the old commit |
 | The remote's copy of the branch has everything on it, and more | Moves it forward to the remote's commit |

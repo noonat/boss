@@ -7,7 +7,7 @@ are meant to be enough to build it from.
 
 [overview.md](overview.md) comes first, because every other document uses its
 terms. The rest are listed so that each one mostly relies on the documents above
-it. A document without a link is not written yet.
+it.
 
 | Document | IDs | Covers |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ it. A document without a link is not written yet.
 | [state-and-locks.md](state-and-locks.md) | LOCK | What Boss stores, and how several processes share it |
 | [commands.md](commands.md) | CMD | Commands, flags, refusals and JSON output |
 | [engineering.md](engineering.md) | BLD | How the code is built and tested |
-| out-of-scope.md | | What the core leaves out, and why |
+| [out-of-scope.md](out-of-scope.md) | | What the core leaves out, and why |
 | [open-questions.md](open-questions.md) | | Every question that is not decided |
 
 ## How a requirement is written

@@ -145,8 +145,8 @@ a small gain.
 **Requirement.** Boss writes a `ratchet.json` with a `workspace` object in the
 workspace folder (Ratchet's DIS-4). In that object it sets `name`, `repos`,
 `plans` and `logs`, and no other key. `logs` is a folder in Boss's state folder
-(state-and-locks.md). When the file exists, Boss changes those keys only, under
-Ratchet's lock (Ratchet's CON-1).
+([state-and-locks.md](state-and-locks.md)). When the file exists, Boss changes
+those keys only, under Ratchet's lock (Ratchet's CON-1).
 
 **Reason.** With this file, a gate in a plan runs in the workspace's own
 worktrees, and `ratchet` works in any folder of the workspace without a flag.
@@ -171,7 +171,7 @@ without the user, and the user's own defaults decide them (Ratchet's AGC-21).
 **Requirement.** `boss doc` prints what an agent needs to work with Boss, in at
 most 29,000 bytes: what a workspace is, the path from creation to removal, these
 rules with their reasons, and every command with its flags. `boss doc json`
-prints the shapes of the JSON output (commands.md).
+prints the shapes of the JSON output ([commands.md](commands.md)).
 
 1. **Work only inside the workspace.** Do not change the user's own checkouts,
    and read them only when the user asks. They can contain work that was never
