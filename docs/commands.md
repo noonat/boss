@@ -213,6 +213,7 @@ Each refusal has one code from this table:
 | `wrong-branch` | A worktree is not on the workspace branch | LAND-4 |
 | `would-lose` | A removal would delete something that is nowhere else | SAFE-1, REPO-3 |
 | `run-active` | A Ratchet run is working on the plan | LAND-4, SAFE-1 |
+| `agent-active` | An agent of the runner is working in the workspace | SAFE-1, AGENT-3 |
 | `plan-not-ready` | The plan is not ready to land, or it is not clear which plan it is | LAND-4 |
 | `not-approved` | A repository's changes are not approved | LAND-2 |
 | `nothing-to-land` | No repository has changes that have not landed | LAND-4 |

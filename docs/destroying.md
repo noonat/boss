@@ -24,6 +24,7 @@ these, and lists all of them:
   commit already uses
 - a run that is working on a plan (Ratchet's CON-8), or a landing that has not
   finished (LAND-5)
+- an agent of the runner that is working in the workspace (AGENT-3)
 - a check that failed (P2).
 
 The check runs in each worktree and in each submodule, with the git options that

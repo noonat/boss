@@ -1,9 +1,9 @@
 # State and locks
 
-Boss has no process that runs all the time. Each command reads its files, does
-its work and ends, and several can run at once: two agents, or an agent and the
-user. This document says where the files are, how they are written, and which
-commands wait for each other.
+Boss's core has no process that runs all the time. Each command reads its files,
+does its work and ends, and several can run at once: two agents, or an agent and
+the user. This document says where the files are, how they are written, and
+which commands wait for each other.
 
 ## Files
 
@@ -27,7 +27,9 @@ The state folder holds:
 | `kept/<name>-<time>/` | What is kept of a removed workspace for 30 days: copies of ignored files (SAFE-5) and its logs |
 | `logs/<name>/` | Gate logs (INST-3) and setup logs (WORK-7). A removal moves them into the folder above |
 | `fetched/<repository>.json` | When a clone was last fetched (REPO-9). Deleted when the remote changes or the clone is deleted |
-| `locks/` | Lock files (LOCK-3, LOCK-4) |
+| `locks/` | Lock files (LOCK-3, LOCK-4, AGENT-3) |
+| `conversations/<ID>/` | The record of one conversation of the runner (AGENT-2) |
+| `sockets/` | One Unix socket for each running agent (AGENT-2) |
 
 Boss creates the state folder with mode 0700. It writes nothing into a
 repository's worktree, apart from what git writes there.
@@ -161,9 +163,10 @@ would be deleted under it.
 ### LOCK-5. Locks are taken in one order, and end with the process
 
 **Requirement.** Every lock is a `flock` on an open file. A command takes them
-in this order and never the other way: the workspace lock, one repository lock,
-the lock of LOCK-2. It holds at most one repository lock. Ratchet's locks come
-last, and Boss holds none of its own file locks (LOCK-2) while it calls Ratchet.
+in this order and never the other way: the workspace lock, the lock that says an
+agent uses the workspace (AGENT-3), one repository lock, the lock of LOCK-2. It
+holds at most one repository lock. Ratchet's locks come last, and Boss holds
+none of its own file locks (LOCK-2) while it calls Ratchet.
 
 Boss never deletes a file in `locks/`. It closes the descriptors when it starts
 another program.

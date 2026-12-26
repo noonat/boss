@@ -149,7 +149,8 @@ signals of REPO-10, and an environment without the variables that make git use
 another repository (`git rev-parse --local-env-vars`). It returns the process
 group for the record, and adds the operation's ID to the environment (LOCK-7).
 Ratchet's library starts the gates, with the environment that Boss passes in,
-which has the ID too.
+which has the ID too. An agent of the runner gets an input, which its keeper
+writes to, and has no time limit (AGENT-2).
 
 `gh` and `eyeball` have a time limit of 60 seconds, and setup commands have 30
 minutes. These are judgments.

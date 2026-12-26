@@ -184,7 +184,6 @@ export const groups: readonly NoteGroup[] = [
         about:
           "This is the same task in review, with the question that Boss asks before it removes a task. The commits of the task exist only in its workspace, so Boss lists them by repository. Keeping them is the default.",
         tryIt: "Choose Delete the commits. The button then says how many commits it deletes. The same question is at the end of the plan of every task, behind Remove this task.",
-        decide: "The rule for this has to be written. The documents reject an option that deletes commits which were not pushed (SAFE-3 and REPO-3).",
       },
       {
         name: "TallyDraft--Writing",
@@ -369,7 +368,6 @@ export const groups: readonly NoteGroup[] = [
         title: "Repositories, deleting commits",
         about: "Nothing uses berth-map, but its clone has three commits on two branches that were never pushed. Boss lists them and asks for a confirmation that names what is deleted.",
         tryIt: "Press the button that deletes the three commits. The repository then disappears from the list.",
-        decide: "The rule for this has to be written, because REPO-3 says that no flag overrides the check for commits that were not pushed.",
       },
     ],
   },

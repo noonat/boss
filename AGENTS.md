@@ -1,15 +1,16 @@
 # Boss
 
-Boss is where tasks are started, agents are talked to, and what needs a person
+Boss is where tasks are started, agents are talked to, and what needs the user
 is visible across all of them. Underneath, it builds each task's workspace: one
 folder with a worktree per repo, all on one branch, plus the plan that
 describes the work, and it lands the work when the task is done.
 
 Boss uses two standalone tools and is not part of either: Ratchet drives plans
-and their gates, and Eyeball is where a person reviews an agent's work.
+and their gates, and Eyeball is where the user reviews an agent's work.
 
-No code exists yet. The requirements are being written first, so that a fresh
-agent can implement Boss from this repository alone.
+The requirements in `docs/` are being written first, so that a fresh agent can
+implement Boss from this repository alone. The only code is `web/`, the mockups
+of the runner's screens.
 
 **This file is an index.** It holds pointers, and rules short enough for one
 line.
@@ -38,5 +39,5 @@ starts. Never call it a task.
 - Write every requirement in new words. Quote no earlier tool's code, identifiers or text.
 - Cite the measurement, not the file path: paths outside this repository break.
 - A rejected alternative is the only form a past failure takes in these documents.
-- Read only this repository, its plan folder `../specs/boss/`, Ratchet, Eyeball and public sources. An uncommitted `.claude/settings.local.json` denies the rest on this machine.
+- Read only this repository, its plan folder `../specs/boss/`, Ratchet, Eyeball and public sources. For the screens, also Backpack and Sarge. An uncommitted `.claude/settings.local.json` denies the rest on this machine.
 - Open questions live in one file, `docs/open-questions.md`, and nowhere else.

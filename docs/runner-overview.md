@@ -39,7 +39,7 @@ that the other has.
 
 **P8. Regular work needs no terminal.** The user can add repositories, create
 projects, start tasks and change settings in the page. Installing Boss and
-signing in to GitHub on the machine are the exceptions.
+signing in to Claude Code and GitHub on the machine are the exceptions.
 
 ## The nouns
 
@@ -52,6 +52,7 @@ signing in to GitHub on the machine are the exceptions.
 | conversation | The messages between the user and one agent. Each task has one, and so does each assistant. |
 | card | One request to the user, with what is asked and the ways to answer it ([Cards](#cards)). |
 | backend | The program that runs an agent, behind an interface of Boss's ([Backends](#backends)). Claude Code is the first. |
+| keeper | The small process that runs one agent and records what it does ([agents.md](agents.md)). |
 | session | One session of a backend. A conversation can use several, one after another. |
 | handoff | What an agent writes at the end of a session, for the session that follows it. |
 | notes | An assistant's file of what it has to remember between sessions. |
@@ -119,7 +120,6 @@ plan. In return, every build has gates that say when it is finished.
    ([below](#a-plan-that-depends-on-another-one)).
 2. **Run.** Ratchet works through the plan's steps. The run pauses for a
    question or an ack, and continues once the user has answered.
-
 3. **Agent review.** After the last step before landing, the review agent reads
    the plan and all the changes, and reports what it found. It changes nothing.
 4. **Fixes.** The build agent fixes what was found, or says why it did not, and
@@ -295,7 +295,6 @@ For the runner and its agents, this table replaces the one in
 | Change a plan's priority | yes | yes | yes | no | no |
 | Add, change or remove a repository or a project | yes | no | no | no | no |
 | Change Boss's settings | yes | no | no | no | no |
-
 | Create a draft task | yes | when the user asks | no | no | no |
 | Start a build of an approved plan | yes | when the user asks | no | no | no |
 | Continue a run that is blocked or failed | yes | no | when the user asks | no | no |
@@ -397,9 +396,8 @@ it out.
 is the time from a tool call to its result. Thinking is the time in which the
 model writes, with the short wait before it. Idle is any other time, such as a
 lost connection. The graph stops where the agent waits for the user. Claude
-Code's output has what this needs. With `--include-partial-messages`, each block
-of thinking and each tool call had a start and an end (measured in one session).
-How a lost connection looks there was not measured.
+Code's output has what this needs, except that a lost connection is only a
+silence in it (AGENT-10).
 
 **The conversation shows what it uses**: the model and effort, the share of the
 context, the cost, and the time of the current turn. The user can change the
@@ -462,10 +460,10 @@ continue, and no other starts until enough slots are free.
 
 **A limit on cost** is set for each task, and each kind of task has its own
 default. An assistant has no limit, and its cost is shown with its conversation.
-The cost of a Claude Code turn is known only when the turn ends, so a task can
-go over its limit by one turn. At the limit, Boss starts nothing new for the
-task. An agent whose backend reports no cost, such as a model on the user's own
-machine, is not limited.
+Claude Code ends a turn at the limit, about one request over it (AGENT-11). An
+attempt at a step can go further, because Boss learns its cost only when it
+ends. At the limit, Boss starts nothing new for the task. An agent whose backend
+reports no cost, such as a model on the user's own machine, is not limited.
 
 **A new session starts before the context is full.** At a set share of the
 context, the agent writes its handoff, or an assistant its notes, and Boss
@@ -516,8 +514,8 @@ The runner needs four things that Ratchet does not have yet:
 
 Boss's server follows the agents, serves the page and accepts commands. Each
 agent and each run has a process of its own, which continues when the server
-stops. A server that starts finds them again. In one tool, agents ran inside the
-server, and each restart ended the work in progress.
+stops ([agents.md](agents.md)). A server that starts finds them again. In one
+tool, agents ran inside the server, and each restart ended the work in progress.
 
 The commands of the core do not need the server.
 
