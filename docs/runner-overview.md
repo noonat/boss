@@ -351,6 +351,7 @@ The endings of a run (Ratchet's RUN-1) become these states:
 | `question` | `needs-user`, `question` |
 | `waiting-for-acks` | `needs-user`, `ack` |
 | `blocked` | `needs-user`, `blocked` |
+| `cost-limit` | `needs-user`, `limit` |
 | `no-files` | `working`: the build agent works the step |
 | `not-approved` | `needs-user`, `plan-review` |
 | `before-landing` | `needs-user`, `reply`: a step was reopened after the work landed, and the build agent explains it |
@@ -461,9 +462,10 @@ continue, and no other starts until enough slots are free.
 **A limit on cost** is set for each task, and each kind of task has its own
 default. An assistant has no limit, and its cost is shown with its conversation.
 Claude Code ends a turn at the limit, about one request over it (AGENT-11). An
-attempt at a step can go further, because Boss learns its cost only when it
-ends. At the limit, Boss starts nothing new for the task. An agent whose backend
-reports no cost, such as a model on the user's own machine, is not limited.
+attempt at a step can go further, because a run checks the limit only before
+each further attempt (Ratchet's RUN-17). At the limit, Boss starts nothing new
+for the task. An agent whose backend reports no cost, such as a model on the
+user's own machine, is not limited.
 
 **A new session starts before the context is full.** At a set share of the
 context, the agent writes its handoff, or an assistant its notes, and Boss
@@ -497,18 +499,15 @@ backend, which shows that nothing outside depends on Claude Code.
 
 Ratchet has its own executors for a run, and they are separate from this.
 
-## What Ratchet has to add
+## What the runner uses from Ratchet
 
-The runner needs four things that Ratchet does not have yet:
+Ratchet has three things that exist mainly for a caller such as Boss:
 
-- **Each action of a run and each block of thinking, reported as it starts and
-  ends**, for the live view and the graphs. Today they are at most in the run's
-  log, whose format can change (RUN-13).
-- **The cost of each attempt** in what a run reports. It is only in the log too.
-- **A way to end a run after its current attempt** that does not change the
-  plan, for the limit on cost.
-- **A call that changes a plan's priority**, so that Boss does not edit the file
-  itself (BLD-3).
+- each action of a run and each block of thinking, reported as it starts and
+  ends (Ratchet's RUN-16), for the live view and the graphs
+- the cost of each attempt, and a limit on the cost of a run (Ratchet's RUN-17)
+- a call that changes a plan's priority (Ratchet's ORD-17), so that Boss does
+  not edit the file itself (BLD-3).
 
 ## The server
 
