@@ -1,0 +1,246 @@
+@layer components {
+  /* A model name has hyphens, and a line would break at one. */
+  .whole {
+    white-space: nowrap;
+  }
+
+  /* It sticks to the bottom of what scrolls, and is not a bar outside of it, so
+   * the wheel works over it too. */
+  .composer {
+    position: sticky;
+    z-index: 2;
+    inset-block-end: var(--keyboard, 0px);
+    flex: none;
+    order: 6;
+    padding: 6px var(--edge) max(6px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--slate);
+    background: var(--paper);
+  }
+
+  .tall {
+    position: static;
+  }
+
+  .inner {
+    max-width: var(--measure);
+  }
+
+  .write {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+  }
+
+  .field {
+    flex: 1;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.7rem;
+    border: 1.5px solid var(--slate);
+    border-radius: 0;
+    background: var(--paper);
+    line-height: 1.4;
+    overflow: hidden;
+    field-sizing: content;
+    resize: none;
+  }
+
+  .field::placeholder {
+    color: var(--slate);
+    opacity: 1;
+  }
+
+  .hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .more {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding: 0 0.6rem;
+    border: 0;
+    background: var(--paper-press);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  /* On a phone the box is one row. While it is empty, there is nothing to send. */
+  .composer[data-written="false"] .send,
+  .composer[data-written="true"] .more span {
+    display: none;
+  }
+
+  .note {
+    padding-top: 0.3rem;
+    color: var(--slate);
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .line {
+    display: none;
+  }
+
+  .pick {
+    position: relative;
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+    color: var(--slate);
+    font-size: 0.875rem;
+  }
+
+  .pick > svg {
+    position: absolute;
+    inset-inline-end: 0;
+    width: 10px;
+    pointer-events: none;
+  }
+
+  .pick select {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 1rem 0 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    field-sizing: content;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .numbers {
+    display: flex;
+    flex: 1;
+    gap: 1.1rem;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--slate);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .numbers:hover {
+    color: var(--ink);
+  }
+
+  .numbers > svg {
+    margin-inline-start: auto;
+  }
+
+  .numbers b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .panel {
+    padding-block: 0.4rem 0.6rem;
+  }
+
+  .full {
+    display: grid;
+    gap: 0.55rem;
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .full dt {
+    font-weight: 600;
+  }
+
+  .full dd {
+    margin: 0;
+    color: var(--slate);
+  }
+
+  .setup {
+    display: flex;
+    gap: 1.2rem;
+    padding-top: 0.3rem;
+  }
+
+  .gauge {
+    position: relative;
+    display: block;
+    height: 8px;
+    margin-block: 0.25rem 0.3rem;
+    background: var(--track);
+  }
+
+  .gauge span {
+    display: block;
+    height: 100%;
+    background: var(--ink);
+  }
+
+  .gauge i {
+    position: absolute;
+    inset-block: -3px;
+    width: 2px;
+    background: var(--ink);
+  }
+
+  @media (min-width: 64rem) {
+    .composer {
+      padding: 0.75rem var(--edge) 0.15rem;
+    }
+
+    .composer .more {
+      display: none;
+    }
+
+    .composer[data-written="false"] .send {
+      display: block;
+    }
+
+    .line {
+      display: flex;
+      gap: 1.1rem;
+    }
+
+    .setup {
+      display: none;
+    }
+
+    .full {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem 1.5rem;
+      padding-bottom: 0.4rem;
+    }
+  }
+
+  @container (max-width: 39.99rem) {
+    .numbers .roomy {
+      display: none;
+    }
+
+    .line,
+    .numbers {
+      gap: 0.85rem;
+    }
+  }
+
+  @container (min-width: 40rem) {
+    .inner {
+      margin-inline-start: var(--margin);
+    }
+  }
+}

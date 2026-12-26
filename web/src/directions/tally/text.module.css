@@ -1,0 +1,139 @@
+@layer components {
+  .p {
+    max-width: var(--measure);
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: var(--measure);
+    padding-inline-start: 1.4rem;
+  }
+
+  ul.list {
+    list-style: "–  ";
+    padding-inline-start: 1.1rem;
+  }
+
+  ol.list {
+    list-style: decimal;
+  }
+
+  .code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+
+  .link {
+    margin: -0.95rem -0.15rem;
+    padding: 0.95rem 0.15rem;
+    color: inherit;
+    font-family: var(--mono);
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  /* The name of a project. Its padding makes it 44 px high without moving the
+   * words around it. */
+  .project {
+    position: relative;
+    z-index: 1;
+    margin: -0.8rem -0.4rem;
+    padding: 0.8rem 0.4rem;
+    color: var(--slate);
+    font-size: 0.9375rem;
+    text-decoration: underline;
+    text-decoration-color: var(--low);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    white-space: nowrap;
+  }
+
+  .project:hover {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
+
+  .link:active {
+    background: var(--paper-press);
+  }
+
+  .pre {
+    margin: 0;
+    max-width: 100%;
+    border-block: 1px solid var(--paper-line);
+  }
+
+  .pre pre {
+    margin: 0;
+    padding: 0.6rem 0 0.8rem;
+    overflow: auto hidden;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    tab-size: 2;
+  }
+
+  .pre code {
+    font-family: var(--mono);
+  }
+
+  .file {
+    padding-top: 0.5rem;
+    color: var(--slate);
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* A button that is not the main one of its place. An underline is only for links. */
+  .quietButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.8rem;
+    border: 1.5px solid var(--slate);
+    border-radius: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .quietButton:hover {
+    border-color: var(--ink);
+  }
+
+  .button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.1rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--ink);
+    color: var(--on-ink);
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+
+  .button:active {
+    background: var(--slate);
+  }
+
+  .button:disabled {
+    background: var(--paper-press);
+    color: var(--slate);
+    cursor: default;
+  }
+}

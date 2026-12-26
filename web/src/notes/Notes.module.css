@@ -1,0 +1,150 @@
+@layer components {
+  .withClosed {
+    --note: var(--tall);
+  }
+
+  .withClosed .note {
+    position: sticky;
+    z-index: 5;
+    top: 0;
+  }
+
+  .withOpen {
+    --note: 0px;
+  }
+
+  @media (min-width: 64rem) {
+    .withOpen {
+      --note: var(--tall);
+    }
+  }
+
+  /* Dashed and in the code font, so it does not read as part of the screen. */
+  .note {
+    border-bottom: 2px dashed var(--color-border);
+    background: var(--color-bg);
+    font-family: var(--font-code);
+    font-size: var(--font-size-code);
+  }
+
+  .barRow {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    height: calc(2.75rem - 2px);
+    padding-inline: var(--space-3);
+  }
+
+  .toggle {
+    min-width: var(--size-touch);
+    min-height: var(--size-touch);
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .title {
+    font-weight: 700;
+  }
+
+  /* A phone has no room for the title in the bar, so it is in the note. A wide
+     screen has it in the bar only. */
+  @media (width < 48rem) {
+    .name {
+      display: none;
+    }
+
+    .barRow {
+      gap: 0;
+      justify-content: space-between;
+    }
+
+    .links {
+      gap: 0;
+    }
+  }
+
+  @media (width >= 48rem) {
+    .title {
+      display: none;
+    }
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-width: 78ch;
+    padding: var(--space-1) var(--space-3) var(--space-3);
+  }
+
+  .links {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .links a,
+  .entry {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--size-touch);
+    min-height: var(--size-touch);
+  }
+
+  .entry {
+    justify-content: flex-start;
+  }
+
+  .start {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: var(--space-4) var(--space-3) var(--space-6);
+  }
+
+  .start h3 {
+    font-size: 1.0625rem;
+  }
+
+  .start section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-3);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .flag {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+  }
+}

@@ -1,0 +1,128 @@
+/*
+ * Tally: a monochrome page of blocks. The list of tasks and the conversation
+ * are on paper, the plan is on concrete, and one color, `--hold`, is a solid
+ * block wherever something waits for the user at this moment. Nothing else has
+ * that color at rest, and nothing that will only wait later has it.
+ *
+ * `--hold` is a violet with 3:1 on paper and on concrete, and with a lightness
+ * away from `--low`, because a reader who cannot see blue takes violet for a gray.
+ * The light theme has a calmer one than the dark theme, because the bright one
+ * stands out much more on white.
+ *
+ * The focus ring is a greenish blue in the light theme. A plain blue is close to
+ * this violet for a reader who cannot see green: #0f72bb is 4.1 away from it in
+ * OKLab, times 100, and #0084a8 is 10.3 away. `colors.test.ts` checks both.
+ *
+ * `--read` to `--run` are the kinds of action. A graph uses them only while it
+ * is pointed at. A block is 2 px wide, and at that width a color that has more
+ * than about 4.5:1 on a light ground looks black. So these have about 3:1 there,
+ * and the words of the detail do not depend on them. Reading and searching are
+ * cool, and editing and running are warm. Each pair has one lighter and one
+ * darker color, because color blindness leaves the difference between cool and
+ * warm, and that between light and dark.
+ *
+ * Paper and concrete are almost the same in the light theme, so that text can be
+ * read on both. Ink lines show the columns there. The dark theme has enough
+ * difference between the two and needs no line.
+ *
+ * Special Gothic (OFL 1.1) is a dense grotesque in the manner of old jobbing
+ * type. It sets headings and text, and its figures have one width, so a running
+ * clock does not move. Sometype Mono (OFL 1.1) sets code and paths.
+ */
+[data-direction="tally"] {
+  --concrete: #f3f4f5;
+  --concrete-press: #e6e9ea;
+  --concrete-line: #cdd2d4;
+  --paper: #ffffff;
+  --paper-press: #ebedef;
+  --paper-line: #d9dddf;
+  --ink: #15181a;
+  --slate: #434a4e;
+  /* The heads of groups. */
+  --band: #dadee0;
+  /* The words of the user. */
+  --you: #ebedef;
+  /* The two light grounds are too near each other to show where a column ends. */
+  --column-line: var(--ink);
+  --well-line: var(--concrete-line);
+  /* The empty part of the context gauge. */
+  --track: #cdd2d4;
+  /* The small graph of a finished step. */
+  --strip: #7d858a;
+  --strip-low: #c3c9cc;
+  /* What is cut off at an edge. */
+  --shade: #c9ced1;
+  /* The low level of a graph. It is at least 3:1 on concrete. */
+  --low: #838b90;
+  --hold: #694bb4;
+  --read: #2b8fe6;
+  --search: #008272;
+  --edit: #bb8c00;
+  --run: #c8410b;
+  --added: #1a7534;
+  --removed: #b3261e;
+  --on-ink: #ffffff;
+
+  --color-bg: var(--paper);
+  --color-text: var(--ink);
+  --color-focus: #0084a8;
+
+  --font: "Special Gothic Variable", system-ui, sans-serif;
+  --mono: "Sometype Mono Variable", ui-monospace, monospace;
+
+  /* The one width of everything that is read or written in a conversation. */
+  --measure: 35rem;
+  /* The margin that holds who spoke and when, beside that text. */
+  --margin: 0rem;
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-direction="tally"] {
+    --concrete: #30363a;
+    --concrete-press: #3e4549;
+    --concrete-line: #58626a;
+    --band: #4a535a;
+    --you: var(--paper-press);
+    --column-line: transparent;
+    --well-line: transparent;
+    --track: var(--paper-press);
+    --strip: var(--low);
+    --strip-low: var(--concrete-line);
+    --paper: #1c1f21;
+    --paper-press: #2a2f32;
+    --paper-line: #3a4145;
+    --ink: #eceeee;
+    --slate: #b9c0c3;
+    --shade: #545d63;
+    --low: #8d979c;
+    --hold: #ab8ffb;
+    --read: #6bc3f4;
+    --search: #2096a6;
+    --edit: #ab9840;
+    --run: #f7bd8f;
+    --added: #8fd39b;
+    --removed: #ffb1a3;
+    --on-ink: #15181a;
+    --color-focus: #9cc4ff;
+  }
+}
+
+/*
+ * On a phone the page scrolls behind the header and behind the message box or
+ * the save bar. Without this margin, a browser counts a control behind one of
+ * them as visible and gives it focus without scrolling. The margin is not on the
+ * page as `scroll-padding`, because the message box is itself in that area and
+ * typing in it would scroll the conversation.
+ */
+@media (max-width: 63.99rem) {
+  :is(a, button, input, select, summary, textarea):not([data-stays] *) {
+    scroll-margin-block: 6.5rem 9rem;
+  }
+}

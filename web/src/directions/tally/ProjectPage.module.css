@@ -1,0 +1,190 @@
+@layer components {
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .title p {
+    width: 100%;
+  }
+
+  .settings {
+    position: relative;
+    margin: -0.7rem -0.4rem;
+    padding: 0.7rem 0.4rem;
+    color: var(--slate);
+    font-size: 0.9375rem;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (max-width: 63.99rem) {
+    .title .settings {
+      order: 2;
+      margin-block: -0.2rem -0.6rem;
+    }
+  }
+
+  .settings:hover {
+    color: var(--ink);
+  }
+
+  .from {
+    padding-block: 0.5rem 0.55rem;
+    color: var(--slate);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  /* A group within the plans. Its band is lighter than that of the plans. */
+  .group {
+    margin-inline: calc(-1 * var(--edge));
+    padding: 0.25rem var(--edge);
+    background: var(--concrete-press);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  /* The level is first, because the list is in its order. */
+  .plan {
+    display: grid;
+    grid-template-columns: calc(var(--edge) + 2.5rem) minmax(0, 1fr);
+    margin-inline: calc(-1 * var(--edge));
+    border-top: 1px solid var(--concrete-line);
+  }
+
+  .level {
+    position: relative;
+    display: inline-flex;
+    gap: 0.3rem;
+    align-items: baseline;
+    min-height: 2.75rem;
+    padding: 0.55rem 0 0 var(--edge);
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .level > svg {
+    width: 10px;
+  }
+
+  .level select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border: 0;
+    opacity: 0;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  .level:hover {
+    background: var(--concrete-press);
+  }
+
+  .level:has(select:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: -3px;
+  }
+
+  .opens,
+  .idea {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 1rem;
+    align-items: baseline;
+    min-height: 2.75rem;
+    padding: 0.55rem var(--edge) 0.6rem 0.6rem;
+    color: inherit;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  .opens:hover,
+  .idea:hover {
+    background: var(--concrete-press);
+  }
+
+  .opens:focus-visible,
+  .idea:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .name {
+    font-weight: 600;
+  }
+
+  .act {
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  .state {
+    grid-column: 1 / -1;
+    color: var(--slate);
+    font-size: 0.9375rem;
+  }
+
+  /* An idea is a line of a file. It has no level, no state and less weight. */
+  .ideas {
+    margin-inline: calc(-1 * var(--edge));
+  }
+
+  .idea {
+    padding-inline-start: var(--edge);
+    border-top: 1px dashed var(--concrete-line);
+  }
+
+  .idea .other {
+    color: var(--slate);
+  }
+
+  a.other {
+    position: relative;
+    margin-block: -0.75rem;
+    padding-block: 0.75rem;
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+
+  .more {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-top: 1px solid var(--concrete-line);
+    background: none;
+    color: var(--slate);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .more:hover {
+    color: var(--ink);
+  }
+
+  .empty {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    align-items: flex-start;
+    max-width: 30rem;
+    padding-top: 0.75rem;
+  }
+
+  .nothing {
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .empty a {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "extends": "@noonat/backpack/tsconfig.base.json",
+  "compilerOptions": { "types": ["node", "vite/client"] },
+  "include": ["tearout.tsx", "vite.tearout.config.ts", "vitest.config.ts", "src"]
+}

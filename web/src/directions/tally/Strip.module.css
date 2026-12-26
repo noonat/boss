@@ -1,0 +1,21 @@
+@layer components {
+  /* It is taller than what it draws, so that a mouse finds it. */
+  .strip {
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 -2px;
+    display: flex;
+    align-items: flex-end;
+    height: 16px;
+    overflow: hidden;
+  }
+
+  /* Both levels are lighter than in the open step. */
+  .acting {
+    fill: var(--strip);
+  }
+
+  .thinking {
+    fill: var(--strip-low);
+  }
+}

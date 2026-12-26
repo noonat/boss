@@ -1,0 +1,73 @@
+@layer components {
+  .row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 0.75rem;
+    align-items: baseline;
+    padding-block: 0.5rem;
+    border-top: 1px solid var(--concrete-line);
+    line-height: 1.35;
+  }
+
+  .leads {
+    position: relative;
+    margin-block: -0.7rem;
+    padding-block: 0.7rem;
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+
+  .row:first-child {
+    border-top: 0;
+  }
+
+  .name {
+    grid-column: 1 / -1;
+    font-weight: 600;
+  }
+
+  .detail {
+    color: var(--slate);
+    font-size: 0.9375rem;
+  }
+
+  .more {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-top: 1px solid var(--concrete-line);
+    background: none;
+    color: var(--slate);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .more:hover {
+    color: var(--ink);
+  }
+
+  /* The name is over its project, as in the rows with a graph, and what is to
+   * say about it stands beside both. */
+  @media (min-width: 64rem) {
+    .row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1.5rem;
+    }
+
+    .name {
+      grid-column: 1;
+    }
+
+    .project {
+      grid-row: 2;
+      justify-self: start;
+    }
+
+    .detail {
+      grid-area: 1 / 2 / 3 / 3;
+    }
+  }
+}

@@ -1,0 +1,167 @@
+@layer components {
+  .conversation {
+    flex: 1 0 auto;
+    padding: 1rem var(--edge) 1.1rem;
+  }
+
+  .thread {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .nothing {
+    max-width: var(--measure);
+    color: var(--slate);
+  }
+
+  .who {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .time {
+    color: var(--slate);
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+
+  .says {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    max-width: var(--measure);
+  }
+
+  .agent,
+  .you {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  /* The user's own words are the only ones on a band, so they are easy to find
+   * when scrolling back. */
+  .you {
+    margin-inline: calc(-1 * var(--edge));
+    padding: 0.65rem var(--edge) 0.75rem;
+    background: var(--you);
+  }
+
+  .you .says {
+    gap: 0.25rem;
+  }
+
+  .mine {
+    font-weight: 600;
+    white-space: pre-line;
+  }
+
+  .waits {
+    outline: 1.5px dashed var(--slate);
+    outline-offset: -1.5px;
+    background: none;
+  }
+
+  .waiting,
+  .why {
+    color: var(--slate);
+    font-size: 0.9375rem;
+  }
+
+  .waiting button {
+    margin-top: 0.4rem;
+  }
+
+  .turn,
+  .writing {
+    color: var(--slate);
+    font-size: 0.875rem;
+  }
+
+  .writing {
+    width: fit-content;
+  }
+
+  .session {
+    max-width: var(--measure);
+    padding-top: 0.9rem;
+    border-top: 1px dashed var(--slate);
+  }
+
+  .closed {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    column-gap: 0.7rem;
+  }
+
+  .closed .why {
+    display: block;
+  }
+
+  .activity {
+    margin-block: -0.4rem;
+    color: var(--slate);
+    font-size: 0.9375rem;
+  }
+
+  .activity summary {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    column-gap: 0.7rem;
+    align-items: center;
+    min-height: 2.75rem;
+    line-height: 1.35;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .activity summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .activity summary:hover {
+    color: var(--ink);
+  }
+
+  .lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    max-width: var(--measure);
+    padding: 0.25rem 0 0.5rem;
+    color: var(--ink);
+  }
+
+  .request {
+    margin-top: 1rem;
+  }
+
+  /* On a wide column, names and times go in the margin beside the text. */
+  @container (min-width: 40rem) {
+    .thread {
+      gap: 1.1rem;
+    }
+
+    .agent,
+    .you {
+      display: grid;
+      grid-template-columns: var(--margin) minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .who .time {
+      display: block;
+    }
+
+    .nothing,
+    .session,
+    .closed,
+    .activity,
+    .request {
+      margin-inline-start: var(--margin);
+    }
+  }
+}

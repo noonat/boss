@@ -1,0 +1,50 @@
+@layer components {
+  .ask {
+    padding-top: 1.75rem;
+  }
+
+  .question {
+    margin-top: 1.75rem;
+    line-height: 1.4;
+  }
+
+  .question h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.22;
+  }
+
+  .question h2:focus {
+    outline: none;
+  }
+
+  .lost {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .lost h4 {
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .lost h4 span {
+    font-weight: 400;
+  }
+
+  .lost li {
+    padding-block: 0.4rem;
+    border-top: 1px solid var(--concrete-line);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .lost li > code {
+    margin-inline-end: 0.35rem;
+  }
+}

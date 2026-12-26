@@ -1,0 +1,46 @@
+@layer components {
+  .mark {
+    flex: none;
+    align-self: start;
+    margin-top: 0.2em;
+  }
+
+  .full {
+    fill: var(--ink);
+  }
+
+  .edge {
+    fill: none;
+    stroke: var(--slate);
+    stroke-width: 1.5;
+  }
+
+  .check {
+    fill: none;
+    stroke: var(--on-ink);
+    stroke-width: 2;
+  }
+
+  .hold {
+    flex: none;
+    width: 9px;
+    height: 1.1em;
+    background: var(--hold);
+  }
+
+  .yours {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .chevron {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  .turned {
+    transform: rotate(180deg);
+  }
+}

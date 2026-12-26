@@ -1,0 +1,56 @@
+@layer components {
+  .page {
+    --edge: 1rem;
+
+    min-height: calc(100dvh - var(--note, 0px));
+    padding: 1rem 1rem 2rem;
+    background: var(--concrete);
+  }
+
+  .page h1 {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .cases {
+    display: grid;
+    gap: 2rem;
+    padding-top: 1rem;
+  }
+
+  .cases > li {
+    min-width: 0;
+    border-top: 3px solid var(--ink);
+  }
+
+  .words {
+    padding-top: 0.5rem;
+    color: var(--slate);
+    font-size: 0.9375rem;
+  }
+
+  .words strong {
+    color: var(--ink);
+  }
+
+  /* The lists have the width that they have on Home. */
+  @media (min-width: 64rem) {
+    .cases {
+      grid-template-columns: 32.5rem;
+    }
+  }
+
+  @media (min-width: 88rem) {
+    .cases {
+      display: block;
+      columns: 2;
+      column-gap: 2.5rem;
+    }
+
+    .cases > li {
+      break-inside: avoid;
+      margin-bottom: 2rem;
+    }
+  }
+}

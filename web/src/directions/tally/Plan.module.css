@@ -1,0 +1,329 @@
+@layer components {
+  .plan {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .step {
+    border-top: 1px solid var(--concrete-line);
+  }
+
+  .step:last-child {
+    border-bottom: 1px solid var(--concrete-line);
+  }
+
+  .row,
+  .stage {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+    column-gap: 0.7rem;
+    align-items: baseline;
+    min-height: 2.75rem;
+    padding-block: 0.65rem;
+    line-height: 1.35;
+  }
+
+  summary.row {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary.row::-webkit-details-marker {
+    display: none;
+  }
+
+  summary.row:hover {
+    background: var(--concrete-press);
+    box-shadow: -0.6rem 0 var(--concrete-press), 0.6rem 0 var(--concrete-press);
+  }
+
+  .stage .quiet {
+    grid-column: 2 / -1;
+  }
+
+  .name {
+    font-weight: 600;
+  }
+
+  /* The words stand a little higher than in the other rows, and the small graph
+   * has the room below them. The row is as high as before. */
+  .closed {
+    position: relative;
+    padding-block: 0.4rem 0.9rem;
+  }
+
+  .closed + .more {
+    padding-top: 0.6rem;
+  }
+
+  /* What is over steps back, and its full block says that it is done. */
+  .closed .name {
+    color: var(--slate);
+    font-weight: 400;
+  }
+
+  .took {
+    color: var(--slate);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+
+  .more {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0 0 1rem calc(14px + 0.7rem);
+    font-size: 0.9375rem;
+  }
+
+  .quiet {
+    color: var(--slate);
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+
+  /* The open step. It is the largest thing on the plan. */
+  .current {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding-block: 0.7rem 0.4rem;
+    border-top: 3px solid var(--ink);
+  }
+
+  .step.current + .step {
+    border-top: 3px solid var(--ink);
+  }
+
+  .current > .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .current > .stage {
+    padding-block: 0 0.4rem;
+  }
+
+  .current > .row .name,
+  .current > .stage .name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .clock {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .now {
+    overflow: hidden;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .count {
+    font-weight: 700;
+  }
+
+  .held {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .todos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    line-height: 1.35;
+  }
+
+  .todos li {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    column-gap: 0.7rem;
+  }
+
+  .doing {
+    font-weight: 600;
+  }
+
+  .done {
+    color: var(--slate);
+  }
+
+  .open {
+    font-weight: 400;
+  }
+
+  .disclose {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 0 0 1px;
+    border: 0;
+    background: none;
+    color: var(--slate);
+    font-size: 0.9375rem;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .disclose:hover {
+    color: var(--ink);
+  }
+
+  .details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-bottom: 0.9rem;
+  }
+
+  .sub {
+    padding-top: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  .actions,
+  .files,
+  .attempts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .action {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+  }
+
+  .action > i {
+    position: absolute;
+    inset: 0.2em auto 0.2em -0.8rem;
+    height: auto;
+  }
+
+  .when,
+  .result {
+    color: var(--slate);
+  }
+
+  .failed {
+    font-weight: 700;
+  }
+
+  .files li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .size {
+    white-space: nowrap;
+  }
+
+  /* Not on a touch screen, where the color would stay after the tap. */
+  @media (hover: hover) {
+    .files li:hover .added {
+      color: var(--added);
+    }
+
+    .files li:hover .removed {
+      color: var(--removed);
+    }
+  }
+
+  .output {
+    margin: 0;
+    padding: 0.6rem 0.75rem;
+    overflow: auto hidden;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--well-line);
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+  }
+
+  .ack {
+    padding: 0 0 0.75rem calc(14px + 0.7rem);
+    color: var(--slate);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .current > .ack {
+    padding-inline-start: 0;
+  }
+
+  .draft {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+  }
+
+  .draft section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .part {
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .questions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .questions li {
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .questions .quiet,
+  .settled .quiet {
+    display: block;
+  }
+
+  .settled,
+  .lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .decided {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 0;
+  }
+
+  .decided dt {
+    font-weight: 600;
+  }
+
+  .decided dd {
+    margin: 0;
+    color: var(--slate);
+  }
+}

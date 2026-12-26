@@ -1,0 +1,40 @@
+@layer components {
+  .row {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    gap: 0.1rem 0.7rem;
+    min-height: 2.75rem;
+    margin-inline: calc(-1 * var(--edge));
+    padding: 0.7rem var(--edge) 0.8rem;
+    border-top: 1px solid var(--concrete-line);
+    color: inherit;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  li:first-child > .row {
+    border-top: 0;
+  }
+
+  a.row:hover {
+    background: var(--concrete-press);
+  }
+
+  .title {
+    color: var(--slate);
+  }
+
+  .row.next .title {
+    color: var(--ink);
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .why {
+    grid-column: 2;
+    max-width: 30rem;
+    color: var(--slate);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+}

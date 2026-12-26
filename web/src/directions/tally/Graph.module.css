@@ -1,0 +1,175 @@
+@layer components {
+  .graph {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* A finger can draw along it, and a vertical drag still scrolls the page. */
+  .field {
+    position: relative;
+    min-width: 0;
+    touch-action: pan-y;
+    cursor: crosshair;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* The place to press is taller than a row's blocks. */
+  .row .field::after {
+    content: "";
+    position: absolute;
+    inset: -11px 0;
+  }
+
+  .field:focus-visible {
+    outline-offset: 3px;
+  }
+
+  .drawing {
+    max-width: none;
+  }
+
+  .acting {
+    fill: var(--ink);
+  }
+
+  .thinking {
+    fill: var(--low);
+  }
+
+  /* The kinds of action. They follow the plain color of a block. A failed call
+   * stays in ink among colored ones, so it needs no hue that could be taken for
+   * the attention color. */
+  .read {
+    fill: var(--read);
+    background: var(--read);
+  }
+
+  .search {
+    fill: var(--search);
+    background: var(--search);
+  }
+
+  .edit {
+    fill: var(--edit);
+    background: var(--edit);
+  }
+
+  .run {
+    fill: var(--run);
+    background: var(--run);
+  }
+
+  .failed {
+    fill: var(--ink);
+    background: var(--ink);
+  }
+
+  .tint {
+    flex: none;
+    width: 8px;
+    height: 0.85em;
+  }
+
+  .idle {
+    fill: var(--ink);
+  }
+
+  .waiting {
+    fill: var(--hold);
+  }
+
+  .grid {
+    fill: var(--concrete-line);
+  }
+
+  .here {
+    fill: var(--color-focus);
+  }
+
+  .axis {
+    position: relative;
+    color: var(--slate);
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .mark {
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  .key {
+    display: flex;
+    gap: 0 0.8rem;
+    padding-top: 0.2rem;
+    color: var(--slate);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .key li {
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+  }
+
+  .sums {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.1rem;
+    padding-top: 0.3rem;
+    color: var(--slate);
+    font-size: 0.9375rem;
+  }
+
+  .sums li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+  }
+
+  .sums b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .swatch {
+    flex: none;
+  }
+
+  /* Room for two lines, so that the page does not move when the words change. */
+  .step .words {
+    min-height: 3.6rem;
+    padding-top: 0.6rem;
+  }
+
+  .row .words {
+    min-height: 1.35rem;
+  }
+
+  .head {
+    font-weight: 600;
+  }
+
+  .body {
+    display: flex;
+    gap: 0.45rem;
+    align-items: baseline;
+    min-width: 0;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+
+  .body span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .body .end {
+    flex: none;
+    font-weight: 600;
+  }
+}

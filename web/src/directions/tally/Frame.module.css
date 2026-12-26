@@ -1,0 +1,326 @@
+@layer components {
+  /* On a phone the page scrolls. The columns lend it their content, so that the
+   * line at the top and the message box can stay for the whole length of it. */
+  .screen {
+    --edge: 1rem;
+
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - var(--note, 0px));
+    padding-bottom: var(--keyboard, 0px);
+    /* The body keeps clear of the home indicator, and the message box does that itself. */
+    margin-bottom: calc(-1 * env(safe-area-inset-bottom));
+  }
+
+  .main,
+  .side,
+  .talk {
+    display: contents;
+  }
+
+  .title {
+    order: 1;
+    padding: 0.6rem var(--edge) 0.5rem;
+    background: var(--concrete);
+  }
+
+  .title h1 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .title p {
+    padding-top: 0.15rem;
+    color: var(--slate);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .stays {
+    position: sticky;
+    z-index: 3;
+    top: var(--note, 0px);
+    order: 2;
+    display: flex;
+    height: 3rem;
+    border-bottom: 2px solid var(--ink);
+    background: var(--concrete);
+  }
+
+  .where {
+    position: relative;
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    min-width: 0;
+    padding: 0 0.75rem 0 var(--edge);
+    border: 0;
+    background: none;
+    line-height: 1.25;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .edge {
+    display: contents;
+  }
+
+  .edge > span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    height: auto;
+  }
+
+  .name {
+    grid-column: 1;
+    overflow: hidden;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .state {
+    display: flex;
+    gap: 0.25em;
+    grid-column: 1;
+    min-width: 0;
+    color: var(--slate);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .state span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .state .time {
+    flex: none;
+  }
+
+  .opens {
+    display: inline-flex;
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-items: center;
+    gap: 0.35rem;
+    align-self: center;
+    padding-inline-start: 0.6rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .tasks {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0 var(--edge) 0 0.75rem;
+    border: 0;
+    border-inline-start: 1px solid var(--concrete-line);
+    background: none;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .rail {
+    display: none;
+    flex: 1;
+    order: 3;
+    padding-bottom: 1.5rem;
+  }
+
+  .pane {
+    display: none;
+    flex: 1;
+    order: 3;
+    padding: 0 var(--edge) 1.5rem;
+    background: var(--concrete);
+  }
+
+  .thread {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    order: 4;
+    min-width: 0;
+  }
+
+  .screen[data-view="tasks"] .rail,
+  .screen[data-view="side"] .pane {
+    display: block;
+  }
+
+  .screen[data-view="tasks"] .title,
+  .screen[data-view="tasks"] form,
+  .screen:not([data-view="talk"]) .thread {
+    display: none;
+  }
+
+  .keyboard {
+    display: none;
+  }
+
+  .where:disabled {
+    color: inherit;
+    cursor: default;
+  }
+
+  @media (max-width: 63.99rem) {
+    /* The line at the top says what the form is about, and the form needs the room. */
+    .form[data-view="talk"] .title {
+      display: none;
+    }
+
+    .none {
+      display: none;
+    }
+
+    .led .title {
+      order: 3;
+      padding-top: 0.75rem;
+    }
+
+    .led .title:has(> h1:only-child) {
+      padding: 0;
+    }
+
+    .led[data-view="talk"] .title {
+      display: none;
+    }
+
+    .led .title h1 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .screen[data-typing] {
+      --keyboard: var(--typing);
+    }
+
+    .screen[data-typing] .keyboard {
+      position: fixed;
+      z-index: 4;
+      inset: auto 0 0;
+      display: grid;
+      height: var(--typing);
+      place-items: center;
+      background: var(--paper-press);
+      color: var(--slate);
+      font-size: 0.9375rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .screen {
+      position: relative;
+      display: grid;
+      grid-template-columns: var(--rail) var(--plan) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      height: calc(100dvh - var(--note, 0px));
+      min-height: 0;
+      padding: 0;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    .two {
+      grid-template-columns: var(--home) minmax(0, 1fr);
+    }
+
+    .stays {
+      display: none;
+    }
+
+    /* The columns. These are the only places that scroll up and down. */
+    .screen .rail,
+    .side,
+    .talk {
+      /* A hidden radio button or label is positioned, and would make the page
+       * longer than the window if its column did not contain it. */
+      position: relative;
+      display: flex;
+      order: 0;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden auto;
+      scrollbar-width: thin;
+    }
+
+    /* The line at the edge of the plan is painted under the rows, and the open
+     * task's row covers it. A scrollbar would lie between the two, so shades at
+     * the top and bottom say that the list goes on. The shades belong to the
+     * column and stay. The paper over them belongs to the list, scrolls with it,
+     * and hides a shade when that end is reached. */
+    .screen .rail {
+      background:
+        linear-gradient(var(--ink), var(--ink)) 100% 0 / 2px 100% no-repeat,
+        linear-gradient(var(--paper) 50%, transparent) 0 0 / 100% 2.5rem no-repeat local,
+        linear-gradient(transparent, var(--paper) 50%) 0 100% / 100% 2.5rem no-repeat local,
+        linear-gradient(var(--shade), transparent) 0 0 / 100% 1.25rem no-repeat,
+        linear-gradient(transparent, var(--shade)) 0 100% / 100% 1.25rem no-repeat;
+      scrollbar-width: none;
+    }
+
+    .side {
+      container-type: inline-size;
+      background: var(--concrete);
+    }
+
+    .talk {
+      /* Used where the conversation is wide enough for it. */
+      --margin: 6.5rem;
+
+      container-type: inline-size;
+      border-inline-start: 2px solid var(--column-line);
+      background: var(--paper);
+    }
+
+    .title {
+      flex: none;
+      padding: 0.9rem var(--edge) 0.8rem;
+    }
+
+    .title h1 {
+      font-size: 1.375rem;
+      line-height: 1.18;
+    }
+
+    .pane {
+      display: block;
+      flex: 1 0 auto;
+      /* Room for the detail of a graph in the last row. */
+      padding-bottom: 6rem;
+    }
+
+    .screen:not([data-view="talk"]) .thread,
+    .thread {
+      display: flex;
+      flex: 1 0 auto;
+    }
+
+    .screen[data-view="tasks"] .title,
+    .screen[data-view="tasks"] form {
+      display: block;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .screen {
+      --edge: 1.5rem;
+    }
+
+    .screen .rail {
+      --edge: 1.25rem;
+    }
+  }
+}

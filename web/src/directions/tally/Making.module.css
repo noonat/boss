@@ -1,0 +1,51 @@
+@layer components {
+  .making {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+    padding-block: 0.7rem 0.9rem;
+    border-block: 3px solid var(--ink);
+    line-height: 1.4;
+  }
+
+  .row {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+  }
+
+  .making h2,
+  .clock {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .folder {
+    color: var(--slate);
+    font-family: var(--mono);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+
+  .making li {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    column-gap: 0.7rem;
+    padding-block: 0.45rem;
+  }
+
+  .name {
+    font-weight: 600;
+  }
+
+  .words {
+    color: var(--slate);
+    font-size: 0.9375rem;
+  }
+
+  .making li .words {
+    grid-column: 2;
+  }
+}

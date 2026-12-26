@@ -1,0 +1,39 @@
+@layer components {
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 1.5rem;
+    align-items: baseline;
+    min-height: 2.75rem;
+    margin-inline: calc(-1 * var(--edge));
+    padding: 0.55rem var(--edge);
+    border-top: 1px solid var(--concrete-line);
+    color: inherit;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  li:first-child > .row {
+    border-top: 0;
+  }
+
+  .row:hover {
+    background: var(--concrete-press);
+  }
+
+  .name {
+    font-weight: 600;
+  }
+
+  .line {
+    color: var(--slate);
+    font-size: 0.9375rem;
+  }
+
+  @media (min-width: 64rem) {
+    .row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}

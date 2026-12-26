@@ -1,0 +1,75 @@
+@layer components {
+  .page {
+    min-height: calc(100dvh - var(--note, 0px));
+    /* Room for the detail of the last graph. */
+    padding: 1rem 1rem 7rem;
+    background: var(--concrete);
+  }
+
+  .page h1 {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .sizes {
+    display: none;
+  }
+
+  .case {
+    display: grid;
+    gap: 0.9rem;
+    padding-block: 1rem;
+    border-top: 1px solid var(--concrete-line);
+  }
+
+  .page h1 + p + ul {
+    padding-top: 0.75rem;
+  }
+
+  .words h2 {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .words p,
+  .hint {
+    color: var(--slate);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .step,
+  .row {
+    min-width: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .page {
+      padding: 1.25rem 1.5rem;
+    }
+
+    .case,
+    .sizes {
+      display: grid;
+      grid-template-columns: 11rem 19.5rem 21.75rem;
+      gap: 2.5rem;
+    }
+
+    .sizes {
+      color: var(--slate);
+      font-size: 0.9375rem;
+    }
+
+    .sizes span:first-child {
+      grid-column: 2;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .case,
+    .sizes {
+      grid-template-columns: 14rem 26rem 29.25rem;
+    }
+  }
+}

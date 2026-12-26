@@ -1,0 +1,13 @@
+/*
+ * The page around the mockups: the notes and the Start page. The design has
+ * its own tokens in src/directions/tally/, on a wrapper of its own.
+ */
+:root {
+  --color-line: #c9ced6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-line: #38414f;
+  }
+}

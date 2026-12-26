@@ -1,0 +1,28 @@
+{
+  "name": "boss-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "npm run typecheck && npm run test && npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "vite build --config vite.tearout.config.ts",
+    "dev": "vite --config vite.tearout.config.ts --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@fontsource-variable/sometype-mono": "6.0.0",
+    "@fontsource-variable/special-gothic": "6.0.0",
+    "@noonat/backpack": "file:vendor/noonat-backpack-0.0.0-070df54.tgz",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

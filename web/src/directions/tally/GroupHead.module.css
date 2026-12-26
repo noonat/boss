@@ -1,0 +1,23 @@
+@layer components {
+  /* A band across the column. Its gray is used for no other surface: the open
+   * task has the plan's gray and an outline, and a button is ink. */
+  .head {
+    margin-top: 0.75rem;
+    padding: 0.25rem var(--edge);
+    background: var(--band);
+    line-height: 1.3;
+  }
+
+  .wide {
+    margin-inline: calc(-1 * var(--edge));
+  }
+
+  .title {
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  .title span {
+    font-weight: 400;
+  }
+}

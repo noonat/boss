@@ -1,0 +1,145 @@
+@layer components {
+  .page {
+    --edge: 1rem;
+
+    min-height: calc(100dvh - var(--note, 0px));
+    background: var(--concrete);
+  }
+
+  .page h1 {
+    padding: 1rem var(--edge) 0.6rem;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .paper,
+  .concrete {
+    padding: 0.8rem var(--edge) 1.1rem;
+    border-top: 1px solid var(--concrete-line);
+  }
+
+  .paper {
+    background: var(--paper);
+  }
+
+  .page h2 {
+    padding-bottom: 0.6rem;
+    color: var(--slate);
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+
+  .use {
+    display: grid;
+    gap: 1rem 2rem;
+  }
+
+  .use > * {
+    min-width: 0;
+  }
+
+  /* The rows are not one list here, so there is no line between them. */
+  .use > div::before {
+    display: none;
+  }
+
+  .palette {
+    display: grid;
+    gap: 0.9rem 2rem;
+  }
+
+  .palette li {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    column-gap: 0.9rem;
+    line-height: 1.35;
+  }
+
+  .patch {
+    grid-row: 1 / 4;
+    align-self: stretch;
+  }
+
+  .values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    font-size: 0.9375rem;
+  }
+
+  .name {
+    font-weight: 600;
+  }
+
+  .marks,
+  .beside {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.1rem;
+    align-items: center;
+  }
+
+  .marks > *,
+  .block {
+    display: inline-flex;
+    gap: 0.45rem;
+    align-items: center;
+  }
+
+  .block {
+    min-width: 4.5rem;
+    font-weight: 600;
+  }
+
+  .quiet {
+    color: var(--slate);
+  }
+
+  .ring {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .added {
+    color: var(--added);
+    font-weight: 600;
+  }
+
+  .removed {
+    color: var(--removed);
+    font-weight: 600;
+  }
+
+  .kinds {
+    display: flex;
+    gap: 0.7rem;
+    font-size: 0.875rem;
+  }
+
+  .kinds li {
+    display: inline-flex;
+    gap: 0.3rem;
+    align-items: center;
+  }
+
+  @media (min-width: 64rem) {
+    .use {
+      grid-template-columns: repeat(2, minmax(0, 24rem));
+    }
+
+    .palette {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .use > .beside {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .page {
+      --edge: 1.5rem;
+    }
+  }
+}

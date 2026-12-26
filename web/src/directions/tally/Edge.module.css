@@ -1,0 +1,59 @@
+@layer components {
+  /* A phone has one column at a time. */
+  .edge {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    /* The part to grab is wider on the right side. The plan's scrollbar ends at
+     * the edge and has to stay free, and the column on the right has a margin
+     * there with nothing in it to press. */
+    .edge {
+      position: absolute;
+      z-index: 2;
+      inset-block: 0;
+      display: block;
+      width: 0.875rem;
+      margin-inline-start: -4px;
+      cursor: col-resize;
+      touch-action: none;
+      user-select: none;
+    }
+
+    /* Over the line between the two columns, and only while it can be used. */
+    .edge::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 1px;
+      width: 5px;
+      background: var(--ink);
+      opacity: 0;
+    }
+
+    .edge:hover::after,
+    .held::after {
+      opacity: 1;
+    }
+
+    .edge:focus {
+      outline: none;
+    }
+
+    .edge:focus-visible::after {
+      background: var(--color-focus);
+      opacity: 1;
+    }
+  }
+
+  @media (min-width: 64rem) and (pointer: coarse) {
+    .edge {
+      width: 2.75rem;
+      margin-inline-start: -1.25rem;
+    }
+
+    .edge::after {
+      inset-inline-start: calc(1.25rem - 3px);
+    }
+  }
+}

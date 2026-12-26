@@ -1,0 +1,55 @@
+@layer components {
+  .plans li:first-child > .plan {
+    border-top: 0;
+  }
+
+  .plan {
+    display: grid;
+    gap: 0.05rem;
+    min-height: 2.75rem;
+    padding-block: 0.55rem;
+    border-top: 1px solid var(--paper-line);
+    color: inherit;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  .plan:hover {
+    background: var(--paper-press);
+  }
+
+  .name {
+    font-weight: 600;
+  }
+
+  .line {
+    color: var(--slate);
+    font-size: 0.9375rem;
+  }
+
+  .what {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .what ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    color: var(--slate);
+    font-size: 0.9375rem;
+  }
+
+  .wait {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.7rem 0.9rem 0.8rem;
+    background: var(--paper-press);
+  }
+
+  .strong {
+    font-weight: 700;
+  }
+}

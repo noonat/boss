@@ -1,0 +1,61 @@
+@layer components {
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.05rem 1rem;
+    align-content: center;
+    align-items: baseline;
+    min-height: 2.75rem;
+    margin-inline: calc(-1 * var(--edge));
+    padding: 0.5rem var(--edge) 0.55rem;
+    border-top: 1px solid var(--concrete-line);
+    color: inherit;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  li:first-child > .row {
+    border-top-color: transparent;
+  }
+
+  .row:hover {
+    background: var(--concrete-press);
+  }
+
+  .row:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .name {
+    font-weight: 600;
+  }
+
+  .changed {
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  .line {
+    grid-column: 1 / -1;
+    color: var(--slate);
+    font-size: 0.9375rem;
+  }
+
+  /* What is open has the surface of its form and joins it, as the open task
+   * joins its plan. A phone shows the form in the place of the list, so no row
+   * is open there. */
+  @media (min-width: 64rem) {
+    .row[aria-current] {
+      border-top-color: transparent;
+      background: var(--paper);
+      box-shadow:
+        inset 0 2px var(--ink),
+        inset 0 -2px var(--ink);
+    }
+
+    .row[aria-current] .name {
+      font-weight: 700;
+    }
+  }
+}
