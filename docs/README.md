@@ -2,7 +2,7 @@
 
 These documents specify Boss's core, and begin to specify its runner. Together
 with Ratchet's requirements, the core's documents are meant to be enough to
-build it from. The runner has an overview, and the first of its requirements.
+build it from. The runner has an overview, and a part of its requirements.
 
 ## Reading order
 
@@ -25,6 +25,7 @@ it.
 | [out-of-scope.md](out-of-scope.md) | | What the core leaves out, and why |
 | [runner-overview.md](runner-overview.md) | O3, O4, P5 to P8 | The runner's terms, its tasks and assistants, who may do what, and the states of a task |
 | [agents.md](agents.md) | AGENT | How the runner starts an agent, talks to it, stops it, and reads what Claude Code reports |
+| [conversations.md](conversations.md) | CONV | What happens to a message, what a conversation records, and when a new session starts |
 | [open-questions.md](open-questions.md) | | Every question that is not decided |
 
 ## How a requirement is written

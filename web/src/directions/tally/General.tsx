@@ -166,7 +166,7 @@ export function LimitsForm(): ReactNode {
             value={value.agents}
           />
         </Part>
-        <Part about="A task that reaches its cost limit stops and asks you what to do. The task can exceed the limit by one turn, because the cost of a turn is known only when the turn ends." title="Cost limits">
+        <Part about="A task that reaches its cost limit stops and asks you what to do. The task can exceed the limit slightly, because an agent stops only after its current request. During a run, it stops after the current attempt." title="Cost limits">
           <TextField
             before="$"
             label="Cost limit for a draft"

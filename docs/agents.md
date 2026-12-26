@@ -31,9 +31,11 @@ An agent reports events. Each has a time:
 | text | Words of the agent, as they are written |
 | thinking started, thinking ended | The model writes thoughts, which the backend may not show |
 | action started, action ended | The tool, what it acts on, and then its output and whether it succeeded, failed or was refused |
-| message received | A message reached the agent during a turn |
+| message given, message received | A message was sent to the agent, and later reached the model (CONV-1) |
+| session started | The session's ID, and why it started (CONV-5) |
+| context reduced | The backend made the context smaller, with its size before and after |
 | background work | The commands and subagents that still run |
-| asked | The agent asks the user (AGENT-9) |
+| asked, handed over | The agent asks the user (AGENT-9), or wrote a handoff (CONV-6) |
 | usage | The tokens in the context, the size of the context, and the cost so far |
 | turn ended | Finished, stopped, over its cost limit or failed, with the error |
 | ended | The agent's process is gone |
@@ -359,12 +361,12 @@ A tool name that Claude Code does not know is dropped without an error.
 
 ### AGENT-9. An agent asks the user through a tool of Boss's
 
-**Requirement.** The keeper offers Claude Code one tool, `ask`, over the
-process's own input and output. It has a question, up to six choices, and the
+**Requirement.** The keeper offers Claude Code Boss's tools over the
+process's own input and output. `ask` has a question, up to six choices, and the
 choice that the agent recommends. Only the question is required.
 
-Later documents add tools for naming a task, and for an assistant's work on
-tasks. They are offered in the same way.
+Boss's tool `handoff` is in CONV-6. Later documents add tools for naming a task,
+and for an assistant's work on tasks. They are offered in the same way.
 
 The keeper writes the question to the record, and then answers the call in a way
 that ends the turn. The user's answer is the agent's next message. A call that
@@ -441,8 +443,11 @@ and used Haiku and Sonnet, so a larger model may need another number.
 ### AGENT-11. Context and cost come from the output
 
 **Requirement.** The context's size in tokens is the input of the last request
-of the agent itself, with the cached part, and without its subagents. Claude
-Code reports the size of the whole context for each model.
+of the agent itself, with the cached part, and without its subagents. The size
+of the whole context is `maxTokens` in the answer to `get_context_usage`, asked
+after the first request. With Claude Code set to compact at 400,000, that answer
+was 400,000. Before the first request it was 1,000,000, the size of the model,
+and `contextWindow` in the `result` line stayed at 1,000,000.
 
 Claude Code's cost is a running total for one process. The keeper records the
 increase for each turn, and the cost of a conversation is the sum. It includes
@@ -481,7 +486,7 @@ not what the user pays.
 | Failure | What Boss does |
 | --- | --- |
 | Claude Code is not signed in | The turn fails with "Not logged in" and the command that signs in. No agent of this backend starts until `claude auth status` finds a sign-in. |
-| The session no longer exists | Boss starts a new session from the last handoff, sends the message again, and says so in the conversation. This is done once for a message. |
+| The session no longer exists | Boss starts a new session (CONV-7), sends the message again, and says so in the conversation. This is done once for a message. |
 | The usage limit of the account is reached | The turn fails, with the time at which the limit ends when Claude Code reports it. |
 | Claude Code is missing or too old | The turn fails, with the version that was found and the oldest that works. |
 | The process ends during a turn | The turn fails, with the last lines of its error output. |
@@ -544,7 +549,7 @@ Answers have the third form in both directions. Boss sends these requests:
 
 | Request | Use |
 | --- | --- |
-| `{"subtype":"initialize","sdkMcpServers":["boss"]}` | The first line. It offers Boss's tools, and its answer has the models. |
+| `{"subtype":"initialize","sdkMcpServers":["boss"]}` | The first line. It offers Boss's tools, and its answer has the models and the commands. |
 | `{"subtype":"interrupt"}` | Stops the turn |
 | `{"subtype":"set_model","model":<name>}` | Changes the model |
 | `{"subtype":"apply_flag_settings","settings":{"effortLevel":<level>}}` | Changes the effort |

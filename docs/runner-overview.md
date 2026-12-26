@@ -467,8 +467,8 @@ reports no cost, such as a model on the user's own machine, is not limited.
 
 **A new session starts before the context is full.** At a set share of the
 context, the agent writes its handoff, or an assistant its notes, and Boss
-starts the next session from it. This does not apply to a step agent, because
-Ratchet starts a new session for each attempt.
+starts the next session from it (CONV-6). This does not apply to a step agent,
+because Ratchet starts a new session for each attempt.
 
 **A notification** is sent when a card appears. It goes one way, and opens the
 card in Boss. Boss sends none for a review, because Eyeball does, and none for a
