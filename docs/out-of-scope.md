@@ -34,7 +34,8 @@ assistants can help.
 Interfaces are designed separately and use the same engine (BLD-2).
 
 **Plans, gates and acks.** Ratchet defines them, and Boss calls its library
-(BLD-3). Boss has no command that changes a plan.
+(BLD-3). Boss has no command that changes a plan. The runner's page can change a
+plan's priority, through that library.
 
 **Reviewing.** Eyeball holds the reviews, and Boss asks it whether one covers a
 change (LAND-2). Boss does not open reviews. The agent does, because it writes
@@ -122,8 +123,8 @@ only what was not published (LAND-5). After that, a revert is a new change, with
 its own approval.
 
 **A command for the settings in `settings.json`.** The user edits the file, and
-there are few settings in it (WORK-1). Repositories have commands because agents
-add them too.
+there are few settings in it (WORK-1). The runner's page has a form for them.
+Repositories have commands because agents add them too.
 
 **Windows, and network file systems.** Boss needs `flock` and process groups
 (LOCK-5, LOCK-7). It is built for Linux and macOS, with its state on a local

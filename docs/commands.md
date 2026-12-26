@@ -18,7 +18,7 @@ Repositories:
 | Command | What it does | Defined in |
 | --- | --- | --- |
 | `boss repo list` | Prints each repository with its settings, and whether it has a clone | below |
-| `boss repo add <remote>` | Adds one to the list | REPO-2 |
+| `boss repo add <remote>` | Adds one to the list and clones it | REPO-2 |
 | `boss repo edit <name>` | Changes its settings | REPO-3 |
 | `boss repo remove <name>` | Removes it and its clone | REPO-3 |
 | `boss repo import <file>` | Adds the entries of another list | REPO-4 |
@@ -101,6 +101,7 @@ every workspace command except `list`, `create` and `remove`. The others are:
 | `repo add`, `repo edit` | `--description <text>`, `--plans <folder>`, `--with-code <yes or no>`, `--no-plans`, `--land <merge or pull_request>`, `--target <branch>` |
 | `repo add` | `--name <name>` |
 | `repo edit` | `--remote <remote>` |
+| `repo remove` | `--discard <ID>` |
 | `project list`, `project show` | `--fetch` |
 | `project branch` | `--none` |
 | `workspace list` | `--removed` |
@@ -195,7 +196,7 @@ Each refusal has one code from this table:
 | `not-github` | The method is `pull_request` and the repository is not on GitHub | LAND-1 |
 | `git-too-old` | Git is older than Boss needs | REPO-8 |
 | `missing-program` | `git`, `gh`, `eyeball` or `claude` is needed and not found, or is not logged in | LAND-7, INST-5 |
-| `fetch-failed` | A repository could not be fetched | REPO-9 |
+| `fetch-failed` | A repository could not be fetched or cloned | REPO-2, REPO-9 |
 | `not-pushed` | The plan or project is not on the target | HOME-3 |
 | `no-plans-setting` | The repository has no `plans` setting | HOME-1 |
 | `unpushed-plans` | The project cannot change while plan changes are not on the target | HOME-2 |
@@ -215,7 +216,7 @@ Each refusal has one code from this table:
 | `plan-not-ready` | The plan is not ready to land, or it is not clear which plan it is | LAND-4 |
 | `not-approved` | A repository's changes are not approved | LAND-2 |
 | `nothing-to-land` | No repository has changes that have not landed | LAND-4 |
-| `changed-since` | What an ID stands for has changed | LAND-2, SAFE-2 |
+| `changed-since` | What an ID stands for has changed | LAND-2, SAFE-2, REPO-3 |
 | `base-not-landed` | The work that this is based on has not landed | LAND-9 |
 | `base-cycle` | Two workspaces would wait for each other | LAND-9 |
 | `target-changed` | The target changed a file that the approval covers | LAND-5 |

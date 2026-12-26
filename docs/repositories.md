@@ -43,15 +43,23 @@ machine does not have.
 **Rejected.** One file for the list and the machine's state. It would change on
 every workspace, so it could not be shared or kept in version control.
 
-### REPO-2. Adding a repository uses no network
+### REPO-2. Adding a repository clones it
 
 **Requirement.** `boss repo add <remote>` adds one entry. The name is the last
-part of the remote's path without `.git`, and `--name` sets another one. The
-clone is made later, when a workspace first needs it.
+part of the remote's path without `.git`, and `--name` sets another one. Boss
+then makes the clone (REPO-6). When that fails, the entry stays in the list, and
+the command exits with git's error and says how to try again. A command that
+needs a missing clone makes it too, such as after an import (REPO-4). Boss
+releases the lock on the list (LOCK-2) before it starts the clone.
+
+Adding the same name and remote again, while there is no clone, only tries to
+make it. A flag that would change a setting is then refused, and the error names
+`boss repo edit`.
 
 The command refuses:
 
-- a name already in the list, or a remote already in the list under another name
+- a name already in the list, except to try the clone again, or a remote already
+  in the list under another name
 - a name that cannot be a subfolder of a workspace: one that starts with a dot,
   contains a slash, or is `AGENTS.md` or `ratchet.json`
 - two names that differ only in case
@@ -63,9 +71,11 @@ A repository with no remote cannot be added. The error for a checkout says how
 to give it one on the same machine: create a bare repository in another folder,
 add it to the checkout as `origin`, and push.
 
-**Reason.** A user can add twenty repositories at once and use three, so cloning
-each of them would waste time and disk space. A mistyped remote is found when
-the first workspace needs it, with git's own error.
+**Reason.** A mistyped remote or a missing sign-in is found while the user is
+still adding the repository, and not when the first workspace needs it. The
+entry stays after a failure because its settings are right in most cases, and
+the user would have to give them again. Twenty repositories of which three are
+used are better imported, because an import clones nothing.
 
 The name becomes a folder beside the files Boss writes, so it must not be one of
 theirs. Names that differ only in case would be the same folder on a file system
@@ -80,7 +90,9 @@ history, and it gives a project that has never been published the same path as
 any other.
 
 **Acceptance.**
-- Adding a repository with the network down succeeds.
+- Adding a repository with the network down exits with git's error, and the
+  repository is in the list without a clone. After the network returns, the same
+  command makes the clone, and so does the first workspace that needs it.
 - `git@github.com:org/api.git`, `https://github.com/org/api` and
   `ssh://git@github.com/org/api.git/` all give the name `api`.
 - `https://user:token@host/x` and `https://token@host/x` are refused, and the
@@ -88,9 +100,12 @@ any other.
 - An absolute path to a bare repository is accepted, and a path to a normal
   checkout is refused.
 
-**Rejected.** Checking the remote with `git ls-remote`. It finds a typing
-mistake sooner, and makes adding a repository fail when the network or the
-user's credentials are not ready.
+**Rejected.**
+- **Cloning when a workspace first needs the repository.** It saves time and
+  disk space for a repository that is never used, and shows a wrong remote only
+  when the user wants to start work.
+- **Checking the remote with `git ls-remote` and cloning later.** It finds the
+  same mistakes, and the first workspace then still waits for the clone.
 
 ### REPO-3. Changing or removing a repository never strands a workspace or its commits
 
@@ -104,9 +119,13 @@ while a workspace uses the repository, and names those workspaces. It also
 refuses while the clone has a worktree whose folder exists, even one Boss has no
 record of, and names the folder. Last, it refuses while a branch in the clone
 has work that is not safe (SAFE-3), while the clone has a stash or a kept commit
-(SAFE-4), or when it cannot tell (P2), and names each one. No flag overrides
-this. A user who does not want the commits deletes the branch, stash or ref with
-git.
+(SAFE-4), or when it cannot tell (P2), and names each one with its commits.
+
+This last refusal prints an ID that stands for the branches, stashes and refs it
+listed, and the commit that each is at. `boss repo remove <name> --discard <ID>`
+deletes them with the clone. When any of them has changed since, it refuses and
+prints the new list. It does not skip the other checks. When Boss could not
+tell, there is no ID.
 
 A command that finds a clone whose remote differs from the list stops and prints
 both, with the `boss repo edit` command that makes them agree.
@@ -114,6 +133,8 @@ both, with the `boss repo edit` command that makes them agree.
 **Reason.** Removing a workspace can leave a branch with unpushed commits in the
 clone, on purpose ([destroying.md](destroying.md)). The clone is then the only
 place that has them, so deleting it would lose work that Boss promised to keep.
+The user can still decide that the work is not wanted. The ID limits that
+decision to what the user has seen, as for files (SAFE-2).
 
 The remotes can differ when the user edits the file or copies one from another
 machine. Boss cannot tell a repository that moved from a different repository
@@ -122,7 +143,10 @@ with the same name, and fetching the wrong one would mix two histories.
 **Acceptance.**
 - Removing a repository used by two workspaces is refused, and names both.
 - Removing a repository whose clone has one unpushed branch is refused, and
-  names the branch. After the branch is pushed, the same command succeeds.
+  names the branch and its commits. After the branch is pushed, the same command
+  succeeds.
+- `--discard` with the printed ID removes the repository. After one more commit
+  on the branch, the same command is refused.
 - After `boss repo edit api --remote <new>`, a fetch in the existing clone uses
   the new remote.
 - When `remote` is edited by hand, the next command that needs the clone stops
@@ -140,7 +164,8 @@ rules of REPO-1 and REPO-2 before it writes anything. An entry whose name and
 remote are both in the list already is skipped, and the user's settings for it
 stay. Any other clash refuses the whole import and names each clashing entry.
 
-The output lists what was added and what was skipped.
+The output lists what was added and what was skipped. An import clones nothing
+and uses no network.
 
 **Reason.** A team can keep a shared list in a repository, and a user can import
 it again after it grows. Skipping known entries makes the second import safe.

@@ -143,10 +143,10 @@ a small gain.
 ### INST-3. Boss writes the workspace's `ratchet.json`
 
 **Requirement.** Boss writes a `ratchet.json` with a `workspace` object in the
-workspace folder (Ratchet's DIS-4). In that object it sets `name`, `repos`,
-`plans` and `logs`, and no other key. `logs` is a folder in Boss's state folder
-([state-and-locks.md](state-and-locks.md)). When the file exists, Boss changes
-those keys only, under Ratchet's lock (Ratchet's CON-1).
+workspace folder (Ratchet's DIS-4). In that object the core sets `name`,
+`repos`, `plans` and `logs`, and no other key. `logs` is a folder in Boss's
+state folder ([state-and-locks.md](state-and-locks.md)). When the file exists,
+Boss changes those keys only, under Ratchet's lock (Ratchet's CON-1).
 
 **Reason.** With this file, a gate in a plan runs in the workspace's own
 worktrees, and `ratchet` works in any folder of the workspace without a flag.
@@ -156,8 +156,11 @@ failed gate's log can be needed later. Ratchet deletes old logs only when it
 runs with this file, so Boss deletes those of a removed workspace, with the
 copies of SAFE-5.
 
-Boss does not set `commits` or `approval`. Those say what an agent may do
+The core does not set `commits` or `approval`. Those say what an agent may do
 without the user, and the user's own defaults decide them (Ratchet's AGC-21).
+The runner does set them in the workspaces of its tasks, with the limits in
+`run`, because the user chose them in Boss's settings
+([runner-overview.md](runner-overview.md)).
 
 **Acceptance.**
 - `ratchet list` works in the workspace folder and in every worktree.
@@ -235,6 +238,7 @@ Bash(boss workspace approve *)
 Bash(boss ws approve *)
 Bash(boss workspace *--discard*)
 Bash(boss ws *--discard*)
+Bash(boss repo *--discard*)
 Bash(boss repo *--with-code*)
 Bash(boss repo *--land*)
 ```

@@ -17,15 +17,19 @@ locked phone.
    service, but the page has to be installed on the phone and served with a
    certificate that the phone trusts.
 
-**What would settle it.** The design of the screens, which shows whether the
-page is installed on the phone anyway.
+The approved mockups show a button that turns on notifications for the device,
+which is option 2.
+
+**What would settle it.** Whether the user installs the page on the phone. On an
+iPhone, web push works only for a page that was added to the home screen.
 
 ## An assistant for a project whose plans are beside its code
 
 **Why it matters.** An assistant pushes `TODO.md` and its notes without an
 approval. In a plan repository, that is allowed. When plans are kept beside the
 code, every change to that repository needs an approval to land, and so would
-each edit of the assistant's notes.
+each edit of the assistant's notes. The same is true for a priority that the
+user changes on the project's page.
 
 **Options.**
 1. Such a project has no assistant.

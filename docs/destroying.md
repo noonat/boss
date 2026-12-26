@@ -115,6 +115,16 @@ names each branch it kept, with the number of commits that are nowhere else, the
 clone's path, and the reason. When the workspace branch is one of them, it says
 that creating the workspace again continues it (WORK-5).
 
+The engine also lets its caller delete that work, and the runner's page uses
+this when the user chooses it. The check before the removal returns the branches
+that would be kept, the commits that would get a ref (SAFE-4), and one ID for
+all of them. When the caller gives the ID back, the engine checks again. If
+anything differs, it refuses with the new list and removes nothing. Otherwise it
+removes the workspace and deletes what the ID stands for. A branch that another
+workspace uses or is based on is not in the list and is kept, and so is every
+stash. When a check cannot be made, there is no ID. `boss workspace remove` has
+no flag for this.
+
 When the fetch fails or a check cannot be made, the removal goes on, and Boss
 keeps the branches it is not sure about.
 
@@ -140,12 +150,16 @@ clone would still show it, and the last copy would be deleted.
   is named.
 - After a squash merge, the branch is deleted.
 - With the remote unreachable, the workspace is removed and its branches stay.
+- An ID for two unpushed branches is refused after one more commit on either,
+  and the workspace is still there.
+- An ID never deletes a branch that another workspace is based on.
 - A branch that another workspace is based on is kept while that workspace has
   it as its base.
 
 **Rejected.**
-- **An option that deletes branches with unpushed work.** The list can contain
-  branches the user did not know about. `git branch -D` deletes one by name.
+- **A flag of `boss workspace remove` that deletes branches with unpushed
+  work.** The removal works without it, so a flag would only give an agent a way
+  to lose commits. `git branch -D` deletes one branch by name.
 - **`git branch -d` as the check.** It compares with the branch that this one
   tracks, so it refuses branches that are safely on the remote.
 
@@ -181,7 +195,8 @@ Every rebase makes some, so keeping them would hide the ones that matter.
 - A commit made on a detached HEAD, and then left for a branch, has a ref after
   the removal.
 - After an amend and a rebase with no other work, no ref is created.
-- A clone with a kept ref is not deleted by `boss repo remove`.
+- A clone with a kept ref is not deleted by `boss repo remove` without the ID of
+  REPO-3.
 
 ### SAFE-5. Single ignored files are kept for at least 30 days
 

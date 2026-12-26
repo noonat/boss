@@ -6,9 +6,11 @@ landing, Ratchet for runs, and Eyeball for reviews.
 
 This document defines the runner's terms, its kinds of task, its assistants, who
 may do what, and the states that its screens show. The terms in
-[overview.md](overview.md) apply here too. The rest of the runner's requirements
-will be written after its screens are designed, and the screens may change this
-document.
+[overview.md](overview.md) apply here too. The mockups in `web/` show how the
+screens look and behave ([The screens](#the-screens)). Their data is invented,
+and so are the default models, effort levels, limits and the share of the
+context at which a session ends. The rest of the runner's requirements will be
+written from this document and those screens.
 
 ## Objectives
 
@@ -20,7 +22,7 @@ user answers it there.
 until it needs a decision that only the user can make. Restarting Boss's server
 does not stop it.
 
-Three principles apply, after the four in [overview.md](overview.md):
+Four principles apply, after the four in [overview.md](overview.md):
 
 **P5. An agent asks, and the user decides.** An agent may not approve a plan or
 a landing, give an ack, discard files or answer another agent's question to the
@@ -34,6 +36,10 @@ goal, how its last run ended, or a question that an agent asked.
 **P7. Everything works on a phone and on a laptop.** A laptop may show two
 things side by side where a phone shows one at a time. Neither lacks an action
 that the other has.
+
+**P8. Regular work needs no terminal.** The user can add repositories, create
+projects, start tasks and change settings in the page. Installing Boss and
+signing in to GitHub on the machine are the exceptions.
 
 ## The nouns
 
@@ -51,7 +57,9 @@ that the other has.
 | notes | An assistant's file of what it has to remember between sessions. |
 | build agent | The agent of a build task's conversation. |
 | review agent | An agent that checks a build once, before the user reviews it. |
+| step agent | The agent that Ratchet starts for one attempt at a step. |
 | queue | The work of a project that has not started: ideas in `TODO.md`, and plans with no build task. |
+| slot | Room for one working task under the limit on agents ([Limits](#limits-and-notifications)). |
 
 ## The two kinds of task
 
@@ -68,8 +76,9 @@ finish and no point at which to close it. The assistants do that work.
 
 ### A draft task
 
-1. **Start.** The user or an assistant gives a goal. Boss creates a workspace
-   with the project's plans and code, and starts the agent.
+1. **Start.** The user or an assistant gives a goal, or chooses an idea from
+   `TODO.md`. Boss creates a workspace with the project's plans and code, and
+   starts the agent.
 2. **Work.** The user and the agent work on the plan together. The agent reads
    the code, and can change it to try something. It undoes these changes before
    it asks for the review, because a draft never lands code.
@@ -78,6 +87,14 @@ finish and no point at which to close it. The assistants do that work.
 4. **End.** The user's approval ends the task. Boss pushes any plan commit that
    is not on the target yet, and removes the workspace when no file would be
    lost.
+
+The agent names the task once it knows what the task is about. Until then, the
+first words of the goal are the name, and the screen says that it is
+provisional. Only the displayed name changes. The workspace, its folder and its
+branch keep the name they were created with (WORK-1).
+
+An idea stays in `TODO.md` while its plan is written. The agent removes it in
+the commit that first pushes the plan, so the queue never lists the work twice.
 
 **A plan is approved only when the user approved it in a review.** The mark that
 Ratchet calls ready is written by the agent before the review, so it does not
@@ -97,9 +114,12 @@ it.
 A build task needs an approved plan. This means that a small fix needs a small
 plan. In return, every build has gates that say when it is finished.
 
-1. **Start.** Boss creates the workspace from the plan (HOME-3).
+1. **Start.** Boss creates the workspace from the plan (HOME-3). A plan that
+   depends on others can wait first
+   ([below](#a-plan-that-depends-on-another-one)).
 2. **Run.** Ratchet works through the plan's steps. The run pauses for a
    question or an ack, and continues once the user has answered.
+
 3. **Agent review.** After the last step before landing, the review agent reads
    the plan and all the changes, and reports what it found. It changes nothing.
 4. **Fixes.** The build agent fixes what was found, or says why it did not, and
@@ -122,6 +142,19 @@ The review agent runs once for each build, not once for each step. A mistake in
 an early step can therefore be built on before anyone sees it. A review of each
 step would find it sooner, but costs more, and Ratchet would need a way to hold
 a step open for it.
+
+### A plan that depends on another one
+
+The user can start the build before the other plan is done. The task is then
+`waiting`, and Boss creates its workspace once the pushed copy of the other plan
+is ready to land (Ratchet's ORD-9). Refusing the start was rejected, because the
+user would have to come back for it.
+
+When the other plan's work has not landed yet, the new workspace is based on
+that task's workspace (WORK-4). When the two share no code repository, there is
+nothing to base it on, and it starts from the target. A workspace can be based
+on only one other, so a plan that depends on several waits until all but one
+have landed.
 
 ### Who the user talks to during a build
 
@@ -150,8 +183,15 @@ Building without Ratchet's runs, in one long conversation, was rejected. The
 runner would need its own rules for retries, limits and closing a step, and
 Ratchet already has them.
 
-Ratchet's `commits` setting applies. When it is `user`, the build agent asks the
-user before it commits the finished work.
+**By default, each step is committed when it closes.** Boss sets Ratchet's
+`commits` to `agent` in the workspaces of its tasks. The user can then undo a
+single step, and still reviews everything before it lands. Boss writes it to the
+workspace's `ratchet.json` before each run, with `approval` and the limits of a
+run (INST-3), so a change in the settings applies to the next run. A run that
+the user starts elsewhere follows Ratchet's own setting.
+
+The user can choose `user` in Boss's settings, and the build agent then asks
+before it commits the finished work.
 
 ## Assistants
 
@@ -179,10 +219,14 @@ correct them. The notes of Boss's assistant stay on the machine.
 **A project's assistant has a workspace of its own.** It is made by the core
 like any other, but it never lands and is not removed. The assistant changes
 `TODO.md`, its notes and the priority of plans there, and pushes them as HOME-4
-says. It only reads the code. Boss denies it the tools that edit code files. A
-shell command can still change one, and Boss reports any code file that differs
-from the target. Boss syncs the workspace when a conversation continues after a
-break, so that the assistant does not read old code.
+says. When the user changes a priority on the project's page, Boss makes the
+same change in this workspace through Ratchet's library, and commits and pushes
+only that plan.
+
+The assistant only reads the code. Boss denies it the tools that edit code
+files. A shell command can still change one, and Boss reports any code file that
+differs from the target. Boss syncs the workspace when a conversation continues
+after a break, so that the assistant does not read old code.
 
 The core does not record which code repositories a project uses. The runner adds
 that as a setting of each project. The assistant's workspace and new draft tasks
@@ -248,6 +292,10 @@ For the runner and its agents, this table replaces the one in
 | --- | --- | --- | --- | --- | --- |
 | Create a workspace, and remove one when no file would be lost | yes | no | no | no | for a task |
 | Change `TODO.md` | yes | yes | yes | no | no |
+| Change a plan's priority | yes | yes | yes | no | no |
+| Add, change or remove a repository or a project | yes | no | no | no | no |
+| Change Boss's settings | yes | no | no | no | no |
+
 | Create a draft task | yes | when the user asks | no | no | no |
 | Start a build of an approved plan | yes | when the user asks | no | no | no |
 | Continue a run that is blocked or failed | yes | no | when the user asks | no | no |
@@ -256,7 +304,7 @@ For the runner and its agents, this table replaces the one in
 | Approve a plan or a landing | yes | no | no | no | no |
 | Ask the user with a card | no | yes | yes | no | yes |
 | Give an ack, or answer a question | yes | no | no | no | no |
-| Discard files | yes | no | no | no | no |
+| Discard files, or commits that are nowhere else | yes | no | no | no | no |
 | Land approved work | yes | no | yes | no | yes |
 | Raise a limit on cost or on agents | yes | no | no | no | no |
 | Stop or close a task | yes | when the user asks | no | no | no |
@@ -265,7 +313,10 @@ For the runner and its agents, this table replaces the one in
 session at a terminal, Claude Code asks the user before it runs an approve
 command (INST-5). The runner's agents have no terminal, and Claude Code then
 refuses such a command (measured, see INST-5). So the user gives an ack,
-approves a landing that has no review, or discards files on a card.
+approves a landing that has no review, or discards files in the page.
+
+Only the user adds or changes a repository in the runner, because its settings
+decide which changes need an approval.
 
 **In the first version, any device on the user's tailnet can act as the user.**
 There is no login. Two risks are accepted. Someone holding an unlocked device
@@ -281,7 +332,7 @@ A task or an assistant is in one of these states:
 
 | State | Meaning |
 | --- | --- |
-| `queued` | It waits until fewer agents are working. |
+| `queued` | It waits for a slot. |
 | `working` | An agent, a run or a landing is working, or the workspace is being created. |
 | `needs-user` | Only the user can continue it. |
 | `failed` | Something stopped that was not meant to. The user decides what happens next. |
@@ -320,20 +371,106 @@ declare at the end of each turn whether it would continue, wait or stop, and a
 missing declaration had to be asked for again. Leaving the continuing to Ratchet
 makes that unnecessary.
 
+## The screens
+
+The user looks for three things, in this order: how far a task's plan is and
+what happens now, the conversation with its agent, and which other tasks need
+them. A laptop shows all three in columns. A phone shows the conversation, with
+the current step in a line above it, and opens the plan and the list of tasks
+from there.
+
+| Screen | What it is for |
+| --- | --- |
+| Home | Every task, those that need the user first, and the conversation with Boss's assistant |
+| Task | Its plan and its conversation |
+| Project | Its tasks, its queue, and the conversation with its assistant |
+| Start | A new draft from the user's words or from an idea, or the build of an approved plan |
+| Settings | The general settings, the repositories and the projects |
+
+**A step shows the work inside it.** The user sees what the agent does now and
+for how long, how long that usually takes, the last actions, the files changed
+and the state of the gates. All of it comes from what the backend and Ratchet
+report, now or in earlier runs. When something is not known, the screen leaves
+it out.
+
+**A graph shows how a step's time was spent**: acting, thinking and idle. Acting
+is the time from a tool call to its result. Thinking is the time in which the
+model writes, with the short wait before it. Idle is any other time, such as a
+lost connection. The graph stops where the agent waits for the user. Claude
+Code's output has what this needs. With `--include-partial-messages`, each block
+of thinking and each tool call had a start and an end (measured in one session).
+How a lost connection looks there was not measured.
+
+**The conversation shows what it uses**: the model and effort, the share of the
+context, the cost, and the time of the current turn. The user can change the
+model and effort there for the next message.
+
+**One color means that something needs the user**, and nothing else uses it. An
+error in a form does not, because the user is already there.
+
+**The page is written in complete sentences**, by the voice of these documents,
+except that it calls the user "you".
+
+## Settings
+
+Each setting applies in one of three places:
+
+| Applies to | Settings |
+| --- | --- |
+| All projects | The model and effort of each kind of agent, the limits, who commits, Ratchet's limits for a run, what to be notified about, the workspace folder and the branch prefix |
+| One project | Its code repositories and its project branch (HOME-5) |
+| One repository | Its remote, description, plans, landing method and target (REPO-1, REPO-3) |
+
+The kinds of agent are the draft agent, the build agent, the step agents, the
+review agent, Boss's assistant and the projects' assistants. The step agents use
+the build agent's model unless the user chooses another one.
+
+A project cannot override a general setting, and its page shows the ones that
+apply to it. The user can choose the model, effort and cost limit of a single
+task when it starts, and a project's own defaults can be added when somebody
+needs them.
+
+A change is saved with a button, because a limit that is half typed would
+otherwise apply. Before the user saves, the page says what the change applies
+to. The limit on agents, the start of a new session and the notifications apply
+at once. A run that has started keeps its settings. Everything else applies to
+what starts next.
+
+**A repository is cloned when it is added** (REPO-2). When that fails, the page
+shows git's error and what fixes it. For a repository on GitHub, it suggests the
+HTTPS address, because git can then use the sign-in of `gh`, which pull requests
+need anyway. An SSH address needs a key on the machine and works too.
+
+**Before a removal, the page lists the commits that are nowhere else**, with
+their subjects. A task's commits are kept unless the user chooses to delete them
+(SAFE-3). A repository is removed only after its commits are pushed or the user
+confirms that they are deleted (REPO-3).
+
+**On first use, Home lists what is missing**: a repository for plans, one for
+code, a project and a first draft. Each row opens the screen that is also used
+later. A setup wizard was rejected, because it would be a second way to do the
+same things.
+
 ## Limits and notifications
 
-**A limit on agents** sets how many tasks work at once. A task over the limit is
-`queued`. A message that the user writes never waits for this, because the user
-is there to read the answer.
+**A limit on agents** sets how many tasks work at once. Each task in `working`
+uses one slot, and a task that finds none free is `queued`. A task that waits
+for the user or for other work uses none, and neither does an assistant. A
+message that the user writes never waits for a slot, because the user is there
+to read the answer. When the user lowers the limit, the tasks that are working
+continue, and no other starts until enough slots are free.
 
-**A limit on cost** is set for each task. The cost of a Claude Code turn is
-known only when the turn ends, so a task can go over its limit by one turn. At
-the limit, Boss starts nothing new for the task. An agent whose backend reports
-no cost, such as a model on the user's own machine, is not limited.
+**A limit on cost** is set for each task, and each kind of task has its own
+default. An assistant has no limit, and its cost is shown with its conversation.
+The cost of a Claude Code turn is known only when the turn ends, so a task can
+go over its limit by one turn. At the limit, Boss starts nothing new for the
+task. An agent whose backend reports no cost, such as a model on the user's own
+machine, is not limited.
 
-This needs two additions to Ratchet: the cost of each attempt in what a run
-reports, which is only in its log today, and a way to end a run after its
-current attempt that does not change the plan.
+**A new session starts before the context is full.** At a set share of the
+context, the agent writes its handoff, or an assistant its notes, and Boss
+starts the next session from it. This does not apply to a step agent, because
+Ratchet starts a new session for each attempt.
 
 **A notification** is sent when a card appears. It goes one way, and opens the
 card in Boss. Boss sends none for a review, because Eyeball does, and none for a
@@ -346,7 +483,8 @@ question ([open-questions.md](open-questions.md)).
 backend can be added later.** The first version has one backend, Claude Code.
 The interface covers starting and continuing a session, sending a message,
 stopping a turn, limiting the agent's tools, letting it ask with a card, and
-reporting what it says, what it does, when its turn ends and what it cost.
+reporting what it says, when it thinks, when each action starts and ends, when
+its turn ends, how much of its context is used and what it cost.
 
 Tasks, cards, states and screens use only this interface. What is specific to
 Claude Code, such as its flags and its output, stays behind it. A backend says
@@ -360,6 +498,19 @@ one now was rejected, because nobody needs it yet. The tests use a scripted
 backend, which shows that nothing outside depends on Claude Code.
 
 Ratchet has its own executors for a run, and they are separate from this.
+
+## What Ratchet has to add
+
+The runner needs four things that Ratchet does not have yet:
+
+- **Each action of a run and each block of thinking, reported as it starts and
+  ends**, for the live view and the graphs. Today they are at most in the run's
+  log, whose format can change (RUN-13).
+- **The cost of each attempt** in what a run reports. It is only in the log too.
+- **A way to end a run after its current attempt** that does not change the
+  plan, for the limit on cost.
+- **A call that changes a plan's priority**, so that Boss does not edit the file
+  itself (BLD-3).
 
 ## The server
 
