@@ -372,8 +372,9 @@ own input and output. `ask` has a question, what the user needs to know to
 decide, up to six choices, and the choice that the agent recommends. Only the
 question is required. CARD-5 has the limits.
 
-Boss's tool `handoff` is in CONV-6. Later documents add tools for naming a task,
-and for an assistant's work on tasks. They are offered in the same way.
+Boss's tool `handoff` is in CONV-6, and `outline` is in SCR-5. Other documents
+add tools for naming a task, and for an assistant's work on tasks. They are
+offered in the same way.
 
 The keeper writes the question to the record, and then answers the call in a way
 that ends the turn. The user's answer is the agent's next message. A call that

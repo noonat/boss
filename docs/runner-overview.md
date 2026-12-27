@@ -9,8 +9,8 @@ may do what, and the states that its screens show. The terms in
 [overview.md](overview.md) apply here too. The mockups in `web/` show how the
 screens look and behave ([The screens](#the-screens)). Their data is invented,
 and so are the default models, effort levels, limits and the share of the
-context at which a session ends. The rest of the runner's requirements will be
-written from this document and those screens.
+context at which a session ends. The runner's requirements are in the documents
+after this one ([README.md](README.md)).
 
 ## Objectives
 

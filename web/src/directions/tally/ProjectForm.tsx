@@ -54,7 +54,7 @@ export function ProjectForm({ name }: { readonly name: string | undefined }): Re
   return (
     <>
       <Form
-        about={name === undefined ? "A project is a folder of plans and the repositories that those plans change. Each project has its own assistant." : `The project's folder in ${value.home} has the same name, so you can't change the name here.`}
+        about={name === undefined ? "A project is a folder of plans and the repositories that those plans change. A project whose plans are in a repository of their own also has an assistant." : `The project's folder in ${value.home} has the same name, so you can't change the name here.`}
         {...(name === undefined ? {} : { applies: `all tasks and plans in ${name}` })}
         id="settings"
         onSubmit={save}
@@ -146,7 +146,7 @@ export function ProjectForm({ name }: { readonly name: string | undefined }): Re
       {name === undefined ? (
         <Bar action={value.name === "" ? "Create the project" : `Create ${value.name}`} form="settings" note={value.name === "" ? undefined : `The folder ${value.name} is created in ${value.home} with the first plan.`} />
       ) : (
-        <SaveBar after="New tasks in this project will use these settings." form={form} wrong={Object.values(wrong).some((w) => w !== undefined)} note="The change applies to new tasks in this project. The assistant can read an added repository from its next session on." />
+        <SaveBar after="New tasks in this project will use these settings." form={form} wrong={Object.values(wrong).some((w) => w !== undefined)} note="The change applies to new tasks in this project. The assistant can read an added repository from its next turn on." />
       )}
     </>
   );

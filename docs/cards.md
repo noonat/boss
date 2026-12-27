@@ -11,7 +11,8 @@ happens to an answer. The list of kinds and the rule for who may answer are in
 an action, a wait or a card. Its table is the only place that decides which card
 a task has. A card is not stored, and it is gone when its facts are. The record
 has only the kind and the time of the last one, so that a restart does not
-change the time or send a notification twice.
+change the time or send a notification twice. It also has the total time in
+which the task has had a card (SCR-3).
 
 What an agent asks is the exception. An agent's question and an assistant's
 proposal to start tasks are in the record of the conversation (AGENT-9), and a

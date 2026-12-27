@@ -1,8 +1,8 @@
 # Boss's requirements
 
-These documents specify Boss's core, and begin to specify its runner. Together
-with Ratchet's requirements, the core's documents are meant to be enough to
-build it from. The runner has an overview, and a part of its requirements.
+These documents specify Boss's core and its runner. Together with Ratchet's
+requirements, and the mockups in `web/`, they are meant to be enough to build
+Boss from.
 
 ## Reading order
 
@@ -31,6 +31,7 @@ it.
 | [assistants.md](assistants.md) | ASST | Where an assistant works and what it can do, how a project's queue is kept, and what every kind of agent is told |
 | [server.md](server.md) | SERV | How the server runs, who can reach it, and how the page stays current |
 | [settings.md](settings.md) | SET | Where the settings are stored, what each one is, and how Boss notifies the user |
+| [screens.md](screens.md) | SCR | What the mockups cannot show: where the values on the page come from, addresses, lists, and use on a phone or with a keyboard |
 | [open-questions.md](open-questions.md) | | Every question that is not decided |
 
 ## How a requirement is written

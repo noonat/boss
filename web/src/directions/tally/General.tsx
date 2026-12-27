@@ -106,7 +106,7 @@ export function ModelsForm(): ReactNode {
             value={value.boss}
           />
           <RoleField
-            hint="Each project has an assistant that can read its code and its plans."
+            hint="A project whose plans are in a repository of their own has an assistant that can read its code and its plans."
             label="Project assistants"
             onChange={(assistants) => {
               set(assistants === undefined ? {} : { assistants });
@@ -307,8 +307,8 @@ export function NoticesForm(): ReactNode {
             { value: "asks", label: "An agent asks you a question", why: "This includes requests to confirm something that only you can check." },
             { value: "failure", label: "A task fails", why: "A task fails when a step has used all of its attempts, or when Boss can't create the workspace." },
             { value: "limit", label: "A task reaches its cost limit" },
-            { value: "files", label: "A task needs a file from you" },
-            { value: "pull-request", label: "A pull request is ready to merge" },
+            { value: "files", label: "A task would lose files when it ends" },
+            { value: "pull-request", label: "A pull request needs you", why: "This includes a pull request that is ready to merge, one that is still a draft, and one that was closed." },
           ]}
           value={value.tell}
         />

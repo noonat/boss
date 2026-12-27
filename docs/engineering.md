@@ -43,7 +43,9 @@ has a published version.
 the rules for repositories, workspaces, plans, landing and removal, and the
 types of the JSON output. The command line has flags, text and exit codes. The
 engine prints nothing, does not exit, and does not read the working directory,
-the environment or the settings folders by itself. Its caller passes them in.
+the environment or the settings folders by itself. Its caller passes them in. A
+caller can also pass a function that gets the progress of a creation: for each
+repository, when its fetch, its worktree and its setup start and end.
 
 The engine takes its other programs as interfaces: git (BLD-4), GitHub, Eyeball,
 and the clock.
@@ -79,6 +81,10 @@ one needs `github.com/golang-jwt/jwt/v5` and `golang.org/x/crypto`.
 `github.com/onsi/gomega` is for tests only. A test walks the imports of Boss's
 own packages and fails on any other module. A module is added to this list in
 the change that first uses it.
+
+The page's packages are those that `web/package.json` lists. `playwright` and
+`axe-core` are for tests only (SCR-8), and follow SERV-8's rule for tests that
+need Node.
 
 Boss parses no plan and writes to none. It calls Ratchet's library for both. It
 uses Eyeball, git, `gh` and `claude` by their commands.

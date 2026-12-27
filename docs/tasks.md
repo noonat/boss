@@ -31,6 +31,7 @@ cards.
 - the card that the task had last: its kind, the time since which it waits, and
   whether a notification was sent, and the pull requests for which one was sent
   (SET-5)
+- the total time in which the task has had a card
 - how the last run and the last landing ended, and how much its runs have cost
 - each decision and comment from Eyeball, and whether the agent has it
 - when and why the task ended.

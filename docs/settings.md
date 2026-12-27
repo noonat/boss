@@ -28,8 +28,8 @@ starts with such a file starts no agent. The commands of the core check their
 own keys and the names of the others. A wrong value under `models`, `limits`,
 `runs` or `notify` does not stop them.
 
-**Reason.** The files hold only what the user chose, so the user can copy them to
-another machine (REPO-1). A default that is not in the file can change with a
+**Reason.** The files hold only what the user chose, so the user can copy them
+to another machine (REPO-1). A default that is not in the file can change with a
 new version of Boss, and a user who never chose a value gets the new one.
 
 **Acceptance.**
@@ -174,16 +174,16 @@ of SET-2.
 | An agent asks or answers | `question`, `start-tasks`, `ack`, `approval`, `blocked` and `reply` |
 | A task fails | `failure` |
 | A task reaches its cost limit | `limit` |
-| Files would be lost | `files` |
+| A task would lose files when it ends | `files` |
 | A pull request needs the user | `pull-request`, and once for each pull request that is ready to merge |
 
 `plan-review` and `code-review` have none, because Eyeball sends its own. An
 assistant's answer without a card has none either.
 
 The notification has the name of the task and of the project, and the card's
-request in a few words. A tap opens the task, in a window of Boss that is open
-or in a new one. When the card is gone by then, the page shows what the task
-does now.
+request in a few words. A tap opens the conversation at the card (SCR-2), in a
+window of Boss that is open or in a new one. When the card is gone by then, the
+page shows what the task does now.
 
 Boss sends it 2 seconds after the card has appeared (CARD-6). When the user is
 looking at the conversation, Boss waits until 2 minutes have passed since the
