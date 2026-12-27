@@ -30,6 +30,7 @@ The state folder holds:
 | `locks/` | Lock files (LOCK-3, LOCK-4, AGENT-3, TASK-7) |
 | `conversations/<ID>/` | The record of one conversation of the runner (AGENT-2) |
 | `tasks/<ID>.json`, `tasks/<ID>/` | The record of one task of the runner (TASK-1), and the events of its runs (TASK-7) |
+| `assistant/` | The folder in which Boss's assistant runs, with its notes (ASST-6) |
 | `sockets/` | One Unix socket for each running agent (AGENT-2) |
 
 Boss creates the state folder with mode 0700. It writes nothing into a

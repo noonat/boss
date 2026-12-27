@@ -59,13 +59,14 @@ it, and every command and message would have to say which name it means.
 ### WORK-2. Boss keeps a small record of each workspace, outside it
 
 **Requirement.** For each workspace, Boss stores its name, its folder, its
-branch, when it was created, the plan it was created for (HOME-3), and for each
-repository the target, the landing method, whether it is a plan repository
-(HOME-1), the base and the starting commit (WORK-4). Landing adds what it
-published ([landing.md](landing.md)). The record is one file for each workspace
-in Boss's state folder ([state-and-locks.md](state-and-locks.md)). Everything
-else that Boss says about a workspace is read from git, the plan and the files
-when it is asked (P4).
+branch, when it was created, the plan it was created for (HOME-3), whether it
+belongs to the user, a task or an assistant, and for each repository the target,
+the landing method, whether it is a plan repository (HOME-1), the base and the
+starting commit (WORK-4). Landing adds what it published
+([landing.md](landing.md)). The record is one file for each workspace in Boss's
+state folder ([state-and-locks.md](state-and-locks.md)). Everything else that
+Boss says about a workspace is read from git, the plan and the files when it is
+asked (P4).
 
 A command run inside a workspace, at any depth, applies to that workspace.
 `--workspace <name>` chooses another.
@@ -409,10 +410,11 @@ repository:
 It also prints the workspace's base and the state of its plan, which it gets
 from Ratchet.
 
-`boss workspace list` prints one line for each workspace: its name, its plan's
-state, whether any file is uncommitted, and whether any commit exists only on
-this machine. It uses only local information. `boss workspace show` asks GitHub
-about pull requests, and prints the rest with the reason when it cannot.
+`boss workspace list` prints one line for each workspace: its name, whether it
+is a task's or an assistant's, its plan's state, whether any file is
+uncommitted, and whether any commit exists only on this machine. It uses only
+local information. `boss workspace show` asks GitHub about pull requests, and
+prints the rest with the reason when it cannot.
 
 A number that cannot be read is printed as unknown, never as 0 (P2).
 

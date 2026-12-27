@@ -91,7 +91,7 @@ in the page.
 | `blocked` | The step, and the reason that the step agent gave | *Continue*: appends `unblock` as the user's, and runs the plan. *Own words*: goes to the build agent. |
 | `limit` | What the task has cost, the limit, and what was going to start | *Raise the limit* to an amount above the cost. The field starts with the cost plus the default of this kind of task. |
 | `files` | Each file that would be lost, and its size | *Discard them*: removes the workspace with the ID of exactly these files (SAFE-2). *Own words*: goes to the agent, which can commit or move them. |
-| `failure` | What failed, the last lines of its output, and what Boss has undone | *Continue*: does again what failed. *Close the task*. *Own words*, when the task has a workspace: goes to its agent. When the review agent failed: *Continue without this review*. When the task that the work should be based on was closed (TASK-6): *Start from the target*, and no *Continue*. |
+| `failure` | What failed, the last lines of its output, and what Boss has undone | *Continue*: does again what failed. *Close the task*, which an assistant's card does not have. *Own words*, when there is a workspace: goes to its agent. When the review agent failed: *Continue without this review*. When the task that the work should be based on was closed (TASK-6): *Start from the target*, and no *Continue*. |
 | `reply` | Why the task waits, when it is not a normal end of a turn, such as a review that was withdrawn. The end of the agent's last message. | *Own words*: the agent's next message. *Close the task*. |
 
 Own words that go to an agent start with the line for an answer (CONV-3), and

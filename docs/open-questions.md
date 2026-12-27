@@ -22,19 +22,3 @@ which is option 2.
 
 **What would settle it.** Whether the user installs the page on the phone. On an
 iPhone, web push works only for a page that was added to the home screen.
-
-## An assistant for a project whose plans are beside its code
-
-**Why it matters.** An assistant pushes `TODO.md` and its notes without an
-approval. In a plan repository, that is allowed. When plans are kept beside the
-code, every change to that repository needs an approval to land, and so would
-each edit of the assistant's notes. The same is true for a priority that the
-user changes on the project's page.
-
-**Options.**
-1. Such a project has no assistant.
-2. Its assistant keeps `TODO.md` and its notes on the machine.
-3. Changes to the plan folder alone are pushed without an approval.
-
-**What would settle it.** Whether a project that will use the runner keeps its
-plans beside its code.

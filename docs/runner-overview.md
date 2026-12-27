@@ -59,7 +59,7 @@ signing in to Claude Code and GitHub on the machine are the exceptions.
 | build agent | The agent of a build task's conversation. |
 | review agent | An agent that checks a build once, before the user reviews it. |
 | step agent | The agent that Ratchet starts for one attempt at a step. |
-| queue | The work of a project that has not started: ideas in `TODO.md`, and plans with no build task. |
+| queue | The work of a project that has not landed: its plans, and the ideas in `TODO.md` (ASST-4). |
 | slot | Room for one working task under the limit on agents ([Limits](#limits-and-notifications)). |
 
 ## The two kinds of task
@@ -196,7 +196,7 @@ before it commits the finished work.
 ## Assistants
 
 **A project's assistant** knows one project. It answers questions about the
-code, works through ideas with the user, keeps the queue in order and creates
+code, works through ideas with the user, keeps the queue in order and proposes
 tasks. It does not write plans, because a plan needs a review, and a draft task
 has one.
 
@@ -218,15 +218,16 @@ correct them. The notes of Boss's assistant stay on the machine.
 
 **A project's assistant has a workspace of its own.** It is made by the core
 like any other, but it never lands and is not removed. The assistant changes
-`TODO.md`, its notes and the priority of plans there, and pushes them as HOME-4
-says. When the user changes a priority on the project's page, Boss makes the
-same change in this workspace through Ratchet's library, and commits and pushes
-only that plan.
+`TODO.md`, its notes and the priority of plans there, and Boss commits and
+pushes these changes after each turn (ASST-3). A project whose plans are beside
+its code has no assistant (ASST-1). When the user changes a priority on the
+project's page, Boss makes the same change in this workspace through Ratchet's
+library, and commits and pushes only that plan.
 
 The assistant only reads the code. Boss denies it the tools that edit code
 files. A shell command can still change one, and Boss reports any code file that
-differs from the target. Boss syncs the workspace when a conversation continues
-after a break, so that the assistant does not read old code.
+differs from the target. Boss syncs the workspace before a turn when the last
+sync was more than 10 minutes ago, so that the assistant does not read old code.
 
 The core does not record which code repositories a project uses. The runner adds
 that as a setting of each project. The assistant's workspace and new draft tasks
@@ -294,12 +295,12 @@ For the runner and its agents, this table replaces the one in
 | Action | User | Assistant | Task's agent | Review agent | Boss |
 | --- | --- | --- | --- | --- | --- |
 | Create a workspace, and remove one when no file would be lost | yes | no | no | no | for a task |
-| Change `TODO.md` | yes | yes | yes | no | no |
-| Change a plan's priority | yes | yes | yes | no | no |
+| Change `TODO.md` | yes | a project's | yes | no | no |
+| Change a plan's priority | yes | a project's | yes | no | no |
 | Add, change or remove a repository or a project | yes | no | no | no | no |
 | Change Boss's settings | yes | no | no | no | no |
-| Create a draft task | yes | when the user asks | no | no | no |
-| Start a build of an approved plan | yes | when the user asks | no | no | no |
+| Create a draft task | yes | proposes it on a card | no | no | no |
+| Start a build of an approved plan | yes | proposes it on a card | no | no | no |
 | Continue a run that is blocked or failed | yes | no | when the user asks | no | no |
 | Send a task a message | yes | yes | no | no | no |
 | Change code | yes | no | yes, and a draft undoes it | no | no |

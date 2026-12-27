@@ -316,7 +316,8 @@ done and the six commands that were left.
 order. Parts that do not apply are left out. Boss's assistant, for example, has
 no plan.
 
-1. what the task or the assistant is for, in the words it was created with
+1. what the task is for, in the words it was created with, or an assistant's
+   notes (ASST-6)
 2. the plan's path and its status, from Ratchet
 3. the branch, the commits since the base, and the uncommitted files, from git
 4. after a run, how it ended and the end of its output, from Ratchet

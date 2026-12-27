@@ -233,10 +233,12 @@ keeps its old keeper.
 claude -p --input-format stream-json --output-format stream-json --verbose \
   --include-partial-messages --replay-user-messages --permission-mode auto \
   --settings <rules> --tools <list> --strict-mcp-config \
+  --append-system-prompt-file <instructions> \
   --session-id <new ID> | --resume <ID> \
   --model <model> --effort <level> --max-budget-usd <what is left>
 ```
 
+- The instructions are those of ASST-8.
 - Boss chooses the ID of a new session, and records it before the process
   starts.
 - `--model` and `--effort` are left out when the user chose the default.
@@ -299,7 +301,8 @@ kind of agent:
 | Agent | Tools | May edit files |
 | --- | --- | --- |
 | draft agent, build agent | `Bash`, `Read`, `Edit`, `Write`, `Glob`, `Grep`, `Agent`, `TaskStop`, `Skill`, `WebSearch`, `WebFetch` | everywhere in the workspace |
-| assistant | the same | not in a worktree of a code repository |
+| a project's assistant | the same | not in a worktree of a code repository |
+| Boss's assistant | the same | not in another folder of the state folder |
 | review agent | `Bash`, `Read`, `Glob`, `Grep` | no |
 
 The rules in `--settings` deny these commands for every agent:
@@ -311,8 +314,9 @@ The rules in `--settings` deny these commands for every agent:
 | `git push` with arguments | It could publish code that nobody approved, or replace commits. |
 | `gh pr create` and `gh pr merge` | Landing opens a pull request, and the user merges it. |
 
-For an assistant, the rules also have `Edit(//<path>/**)` for each code
-worktree, where the path has no slash at its start.
+For an assistant, the rules also have `Edit(//<path>/**)` for each folder that
+the first table excludes, where the path has no slash at its start. They also
+have `Bash(git * push)`, because Boss pushes for it (ASST-3).
 
 **Pushing a plan.** The two rules for `git push` are `Bash(git push *)` and
 `Bash(git * push *)`. The first one also matches `git push` alone, and the
@@ -335,7 +339,8 @@ rule for an approval stopped `cd . && boss workspace approve <ID>`.
 The rules for `git push` were tested with Claude Code in `auto`. They stopped
 `git push`, `git push --force`, `git push origin HEAD:x` after a `cd`, and `git
 -C plans push origin HEAD`, and `git -C plans push` ran. Without them, `auto`
-let `git push origin HEAD` run.
+let `git push origin HEAD` run. With the assistant's third rule, `git -C plans
+push` and `cd plans && git push` were refused, and `git -C plans log` ran.
 
 These rules stop an agent that makes a mistake, and not one that looks for a way
 around them. A script can push, and a shell command can change a file. A plain
@@ -352,6 +357,7 @@ A tool name that Claude Code does not know is dropped without an error.
 **Acceptance.**
 - In the live suite, an assistant's `Edit` and `Write` in a code worktree are
   refused, and it can change `TODO.md`.
+- In the live suite, an assistant's `git -C <plan folder> push` is refused.
 - Without `boss install`, an agent's `boss workspace approve <ID>` is refused.
 - In the live suite, an agent's `git push origin HEAD` is refused, and `git -C
   <plan folder> push` adds its commit to the target.

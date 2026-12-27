@@ -153,7 +153,8 @@ start to end. `boss workspace land` refuses before it changes anything when:
 - the workspace's plan is not ready to land (Ratchet's ORD-6), or a run is
   working on it (Ratchet's CON-8)
 - a code repository's changes are not approved (LAND-2)
-- the workspace is based on work that has not landed (LAND-9).
+- the workspace is based on work that has not landed (LAND-9)
+- the workspace is an assistant's (ASST-2).
 
 The plan is the one the workspace was created with (HOME-3), which is in the
 record. For a workspace created without one, `--plan <path>` names it, and

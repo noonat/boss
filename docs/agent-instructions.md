@@ -83,9 +83,11 @@ with the user's text. It is the way out if a later version stops reading
 6. the rules of INST-4 in one line each
 7. that `boss doc` and `ratchet doc` print the full rules.
 
-A part with nothing to say is left out. It contains no state, such as which step
-is open, whether a branch is pushed or whether an approval exists, and says that
-`boss workspace show` prints it.
+A part with nothing to say is left out. In a workspace of a task or an assistant
+(WORK-2), so are how plan changes are shared, part 6 and the mention of `boss
+doc`, because the runner tells its agents other rules (ASST-9). It contains no
+state, such as which step is open, whether a branch is pushed or whether an
+approval exists, and says that `boss workspace show` prints it.
 
 For a workspace with two repositories, it looks like this:
 
@@ -134,6 +136,7 @@ a small gain.
 **Acceptance.**
 - The part for a fixed workspace is the same text each time it is written.
 - A workspace with no plans has no line about plans.
+- In a task's workspace, the part does not say to push, approve or land.
 - When the plans are in a repository with `with_code` set to `true`, nothing in
   the part says to push them.
 - Every command in the part exists, checked by a test.
@@ -174,7 +177,9 @@ The runner does set them in the workspaces of its tasks, with the limits in
 **Requirement.** `boss doc` prints what an agent needs to work with Boss, in at
 most 29,000 bytes: what a workspace is, the path from creation to removal, these
 rules with their reasons, and every command with its flags. `boss doc json`
-prints the shapes of the JSON output ([commands.md](commands.md)).
+prints the shapes of the JSON output ([commands.md](commands.md)). The text says
+that an agent of the runner follows its own instructions where they differ
+(ASST-9).
 
 1. **Work only inside the workspace.** Do not change the user's own checkouts,
    and read them only when the user asks. They can contain work that was never
