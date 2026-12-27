@@ -71,6 +71,7 @@ before the receipt is in the record, the agent gets the message twice.
 | The task has not started, because its workspace is being created or it is `queued` or `waiting` | It waits until the agent starts. |
 | The task is at its cost limit, or Claude Code is not signed in | It waits until the user has raised the limit or signed in. |
 | A handoff is being written (CONV-6) | It waits, and goes to the new session. |
+| The agent's question is open, and the message is not the user's | It waits until the question is answered (CARD-5). |
 
 A waiting message shows what it waits for, and can be changed or removed. One
 that was given shows that the agent gets it after the current action. In both
@@ -83,7 +84,8 @@ Messages of one author that wait together are sent as one, in the order they
 were written, with an empty line between them. A message of another author
 starts another turn, and a command is sent alone. When two messages have
 different models or efforts, the later one waits for another turn. A message
-never overtakes one that was written before it.
+never overtakes one that was written before it, except that the
+answer to a question goes before messages that are not the user's.
 
 **After a stop**, waiting messages are delivered, because the user is there.
 **After a failure**, they wait until the user continues the task or writes

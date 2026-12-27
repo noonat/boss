@@ -3,7 +3,8 @@
 A task is one piece of work with a goal and a workspace. This document says how
 a task starts, what Boss does next at every point of a draft and of a build, and
 how a task ends. [runner-overview.md](runner-overview.md) has the terms, the
-path of each kind of task and its states. Cards are described there too.
+path of each kind of task and its states. [cards.md](cards.md) describes the
+cards.
 
 ## Every task
 
@@ -24,7 +25,10 @@ path of each kind of task and its states. Cards are described there too.
   the text that its note promised to publish (TASK-9)
 - for each approved plan review, the `ready` row that was approved
 - the findings of the review agent, and the commits it read
-- what the user decided and nothing has carried out yet, such as a stop
+- each answer that the user gave on a card, with its ID, and whether Boss has
+  carried it out, and a stop
+- the card that the task had last: its kind, the time since which it waits, and
+  whether a notification was sent
 - how the last run and the last landing ended, and how much its runs have cost
 - each decision and comment from Eyeball, and whether the agent has it
 - when and why the task ended.
@@ -56,24 +60,25 @@ For a build:
 | --- | --- |
 | The task has ended | Nothing |
 | The user stopped it, or its plan is parked | Nothing, until the user continues it |
+| A question is not answered | `question` card |
 | An agent, a run or a landing is working | Wait for it to end |
-| A card is open | Wait for the user |
+| Something failed, and it was not continued (CARD-3) | `failure` card |
 | A plan that it depends on is not ready to land, or the rule for its base does not hold (TASK-6) | Wait for that plan |
 | It has no workspace | Create one |
-| The last run stopped at a step, and what starts the next one has not happened | What the second table of TASK-7 says |
+| The last run stopped at a step, and what starts the next one has not happened | What the second table of TASK-7 says, such as an `ack`, `blocked` or `limit` card |
 | A step before landing is not closed | Run the plan (TASK-7) |
 | A worktree has a file that is not committed | Give the build agent a turn to commit it, or to say what it is |
 | There are code changes, and the review agent has not reported | Start the review agent (TASK-8) |
-| A review waits for the user's decision | Wait for the user |
+| A review waits for the user's decision | `code-review` or `plan-review` card |
 | A repository has changes that are not published and that no approved review covers | Give the build agent a turn (TASK-9) |
-| The last landing stopped, and what its cause needs has not happened | What the table of TASK-10 says |
+| The last landing stopped, and what its cause needs has not happened | What the table of TASK-10 says, such as an `approval` card |
 | A plan that it depends on has not landed | Wait for that plan |
 | A repository is approved and not published | Land (TASK-10) |
-| A pull request is not merged | Wait for it |
+| A pull request is not merged | Wait for it, with a `pull-request` card when it is a draft or was closed |
 | An after-landing step is not closed | Run the plan with `--after-landing` |
-| Otherwise | End the task (TASK-11) |
+| Otherwise | End the task, with a `files` card when files would be lost (TASK-11) |
 
-For a draft, after the same first four lines:
+For a draft, after the same first five lines:
 
 | Fact | Next |
 | --- | --- |
@@ -81,7 +86,8 @@ For a draft, after the same first four lines:
 | Its conversation is empty | Give the agent the goal |
 | The review of its plan is approved | End the task (TASK-11) |
 | The review asks for changes, and the agent does not have them | Give them to the agent (TASK-9) |
-| Otherwise | Wait for the user |
+| A review waits for the user's decision | `plan-review` card |
+| Otherwise | `reply` card |
 
 The function is called when a fact changes, when the server starts, and once a
 minute. Before Boss starts something, it takes a slot (TASK-12) and calls the

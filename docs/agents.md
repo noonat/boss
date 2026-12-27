@@ -361,9 +361,10 @@ A tool name that Claude Code does not know is dropped without an error.
 
 ### AGENT-9. An agent asks the user through a tool of Boss's
 
-**Requirement.** The keeper offers Claude Code Boss's tools over the
-process's own input and output. `ask` has a question, up to six choices, and the
-choice that the agent recommends. Only the question is required.
+**Requirement.** The keeper offers Claude Code Boss's tools over the process's
+own input and output. `ask` has a question, what the user needs to know to
+decide, up to six choices, and the choice that the agent recommends. Only the
+question is required. CARD-5 has the limits.
 
 Boss's tool `handoff` is in CONV-6. Later documents add tools for naming a task,
 and for an assistant's work on tasks. They are offered in the same way.

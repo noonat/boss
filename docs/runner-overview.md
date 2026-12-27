@@ -249,6 +249,7 @@ in one place closes it in the other.
 | --- | --- | --- |
 | `reply` | A task's agent ended its turn, and nothing it started is still running | Answers, or closes the task |
 | `question` | An agent or a run asks something | Picks an answer, or writes one |
+| `start-tasks` | An assistant proposes tasks | Starts them, or says what to change |
 | `ack` | A step waits for acks | Gives them, or says what is wrong |
 | `plan-review` | A plan is in review, or a run needs one that is not approved | Reviews it in Eyeball |
 | `code-review` | A build is in review | Reviews it in Eyeball |
@@ -264,14 +265,16 @@ unread. It has no card.
 
 **An agent can ask with a card at any time.** It gives the question, and can add
 choices and say which one it recommends. Asking ends its turn, and the answer is
-its next message. The user can also ignore the choices and write an answer. An
-assistant uses the same card, for example to offer a list of tasks to create.
+its next message. The user can also ignore the choices and write an answer. When
+an assistant proposes tasks, Boss fills in their details on the card, and the
+user's answer creates them.
 
 **A card that approves something shows facts that Boss read itself.** For a
 landing, these are the files, the commits and the target. An agent can add its
 own words, and they are marked as the agent's. An agent can create only a
-`question`, and an answer to one is never an approval or an ack. Otherwise an
-agent could describe a change wrongly and get it approved.
+`question`, and an assistant also `start-tasks`. An answer to a question is
+never an approval or an ack. Otherwise an agent could describe a change wrongly
+and get it approved.
 
 **An answer applies to what the card showed.** When that has changed, such as a
 new commit on a branch to be landed, Boss refuses the answer and shows the card
@@ -353,14 +356,14 @@ The endings of a run (Ratchet's RUN-1) become these states:
 | `blocked` | `needs-user`, `blocked` |
 | `cost-limit` | `needs-user`, `limit` |
 | `no-files` | `working`: the build agent works the step |
-| `not-approved` | `needs-user`, `plan-review` |
+| `not-approved` | `working`: the build agent asks for the review, and then `needs-user`, `plan-review` |
 | `before-landing` | `needs-user`, `reply`: a step was reopened after the work landed, and the build agent explains it |
 | `parked`, `canceled` | `paused` |
 | `contract-changed`, `out-of-attempts`, `host`, `plan-changed`, `head-moved`, `tools`, `commit-failed`, `log-failed`, `setup-failed`, `refused` | `failed` |
 
-A run that Ratchet refuses to start becomes `needs-user` with a `plan-review`
-card when the plan is not approved, `waiting` when it depends on another plan,
-and `failed` otherwise. A workspace that could not be created, an agent whose
+A run that Ratchet refuses to start is treated as `not-approved` when the plan
+is not approved. The task is `waiting` when the plan depends on another one, and
+`failed` otherwise. A workspace that could not be created, an agent whose
 process ended early, and a landing that stopped are `failed` too. When a landing
 stops on a conflict or a failed gate, the build agent works on it first, and the
 task fails only when that does not help.

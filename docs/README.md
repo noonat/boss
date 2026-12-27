@@ -27,6 +27,7 @@ it.
 | [agents.md](agents.md) | AGENT | How the runner starts an agent, talks to it, stops it, and reads what Claude Code reports |
 | [conversations.md](conversations.md) | CONV | What happens to a message, what a conversation records, and when a new session starts |
 | [tasks.md](tasks.md) | TASK | How a task starts, what Boss does next at each point of a draft and of a build, and how a task ends |
+| [cards.md](cards.md) | CARD | Where a card comes from, what each kind shows and does, and what happens to an answer |
 | [open-questions.md](open-questions.md) | | Every question that is not decided |
 
 ## How a requirement is written
