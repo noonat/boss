@@ -1,9 +1,10 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-import { clock, cost, effortNames, efforts, models, money, span, waited } from "../../story/index.js";
+import { clock, cost, effortNames, efforts, effortsOf, money, runnerModels, refusal, span, waited } from "../../story/index.js";
 import type { Effort, Model, Task, Time } from "../../story/index.js";
 import { Grow } from "../../shared/Grow.js";
+import { Problem } from "./Fields.js";
 import styles from "./Composer.module.css";
 import { Chevron } from "./Marks.js";
 import text from "./text.module.css";
@@ -51,11 +52,11 @@ function Setup({ setup, onSetup }: SetupProps): ReactNode {
         <select
           aria-label="Model for the next message"
           onChange={(e) => {
-            onSetup({ ...setup, model: models.find((m) => m === e.target.value) ?? setup.model });
+            onSetup({ ...setup, model: runnerModels.find((m) => m === e.target.value) ?? setup.model });
           }}
           value={setup.model}
         >
-          {models.map((m) => (
+          {runnerModels.map((m) => (
             <option key={m}>{m}</option>
           ))}
         </select>
@@ -70,7 +71,7 @@ function Setup({ setup, onSetup }: SetupProps): ReactNode {
           }}
           value={setup.effort}
         >
-          {efforts.map((m) => (
+          {effortsOf(setup.model).map((m) => (
             <option key={m} value={m}>
               {effortNames[m]}
             </option>
@@ -139,6 +140,16 @@ interface ComposerProps {
   readonly note?: string | undefined;
   readonly meter: Meter;
   readonly now: Time;
+  /** Stands above the box, such as *Continue* for a task that is paused. */
+  readonly above?: ReactNode;
+  /** Send was pressed already, for a mockup of a message that Boss refuses. */
+  readonly tried?: boolean;
+  /** The message was sent, and Boss has not answered. */
+  readonly unsent?: boolean;
+  /** Stops the task (TASK-13). Set while there is something to stop. */
+  readonly onStopTask?: (() => void) | undefined;
+  /** The details are open from the start. */
+  readonly details?: boolean;
 }
 
 /**
@@ -147,12 +158,27 @@ interface ComposerProps {
  * half of the column stops staying, because its start could not be reached
  * otherwise.
  */
-export function Composer({ to, value, onChange, onSend, note, meter, now }: ComposerProps): ReactNode {
+export function Composer({ to, value, onChange, onSend, note, meter, now, above, tried = false, unsent = false, onStopTask, details = false }: ComposerProps): ReactNode {
   const id = useId();
   const box = useRef<HTMLFormElement>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(details);
   const [tall, setTall] = useState(false);
   const [setup, setSetup] = useState({ model: meter.model, effort: meter.effort });
+  const [refused, setRefused] = useState(() => (tried ? refusal(value) : undefined));
+  const [lost, setLost] = useState(unsent);
+  const send = () => {
+    const why = refusal(value);
+    setRefused(why);
+    setLost(false);
+    if (why === undefined) {
+      onSend();
+    }
+  };
+  const write = (next: string) => {
+    setRefused(undefined);
+    setLost(false);
+    onChange(next);
+  };
   useLayoutEffect(() => {
     const el = box.current;
     if (el === null) {
@@ -174,6 +200,13 @@ export function Composer({ to, value, onChange, onSend, note, meter, now }: Comp
   const toggle = () => {
     setOpen(!open);
   };
+  const stopTask =
+    onStopTask === undefined
+      ? undefined
+      : () => {
+          setOpen(false);
+          onStopTask();
+        };
   return (
     <form
       className={`${styles.composer} ${tall ? styles.tall : ""}`}
@@ -181,7 +214,7 @@ export function Composer({ to, value, onChange, onSend, note, meter, now }: Comp
       data-written={written}
       onSubmit={(e) => {
         e.preventDefault();
-        onSend();
+        send();
       }}
       ref={box}
     >
@@ -192,6 +225,27 @@ export function Composer({ to, value, onChange, onSend, note, meter, now }: Comp
             <div className={styles.setup}>
               <Setup onSetup={setSetup} setup={setup} />
             </div>
+            {stopTask !== undefined && (
+              <div className={styles.stopRow}>
+                <button className={text.quietButton} onClick={stopTask} type="button">
+                  Stop the task
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+        {above}
+        {refused !== undefined && (
+          <div className={styles.refused}>
+            <Problem id={`${id}-refused`}>{refused}</Problem>
+          </div>
+        )}
+        {lost && (
+          <div className={styles.lost}>
+            <p role="alert">Boss has not answered.</p>
+            <button className={text.quietButton} onClick={send} type="button">
+              Try again
+            </button>
           </div>
         )}
         <div className={styles.write}>
@@ -199,16 +253,17 @@ export function Composer({ to, value, onChange, onSend, note, meter, now }: Comp
             {to}
           </label>
           <Grow
-            aria-describedby={note === undefined ? undefined : `${id}-note`}
+            aria-describedby={refused !== undefined ? `${id}-refused` : note === undefined || lost || !written ? undefined : `${id}-note`}
+            aria-invalid={refused !== undefined}
             className={styles.field}
             id={id}
             onChange={(e) => {
-              onChange(e.target.value);
+              write(e.target.value);
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
                 e.preventDefault();
-                onSend();
+                send();
               }
             }}
             placeholder={to}
@@ -223,7 +278,7 @@ export function Composer({ to, value, onChange, onSend, note, meter, now }: Comp
             Send
           </button>
         </div>
-        {note !== undefined && written && (
+        {note !== undefined && written && refused === undefined && !lost && (
           <p className={styles.note} id={`${id}-note`}>
             {note}
           </p>
@@ -244,6 +299,11 @@ export function Composer({ to, value, onChange, onSend, note, meter, now }: Comp
             )}
             <Chevron open={open} up />
           </button>
+          {stopTask !== undefined && (
+            <button className={styles.stopTask} onClick={stopTask} type="button">
+              Stop the task
+            </button>
+          )}
         </div>
       </div>
     </form>

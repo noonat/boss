@@ -1,12 +1,14 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { defaults, setupLine } from "../../story/index.js";
-import type { Settings } from "../../story/index.js";
-import { AnyOf, Bar, Facts, Form, OneOf, Part, RoleField, TextField } from "./Fields.js";
+import { defaults, effortsOf, hostProblem, localSteps, setupLine } from "../../story/index.js";
+import type { LocalSteps, Role, Settings } from "../../story/index.js";
+import { AnyOf, Bar, Facts, Form, OneOf, Part, Problem, RoleField, Select, TextField } from "./Fields.js";
 import type { FormOf } from "./form.js";
 import { useForm } from "./form.js";
 import { useBoss } from "./go.js";
+import { Rich } from "../../shared/Rich.js";
+import styles from "./Forms.module.css";
 import text from "./text.module.css";
 
 /** Save and Undo, only while there is something to save. A form at rest has no bar. */
@@ -42,10 +44,71 @@ function useKeep(): string {
   return openTasks(world.tasks.filter((t) => t.hold === undefined).length, "keeps its current settings", "keep their current settings");
 }
 
+/** The step agents: the executor, and then what it needs. */
+function StepsField({ value, build, onChange, tried }: { readonly value: Role | LocalSteps | undefined; readonly build: Role; readonly onChange: (value: Role | LocalSteps | undefined) => void; readonly tried: boolean }): ReactNode {
+  const local = value !== undefined && "executor" in value ? value : undefined;
+  return (
+    <RoleField
+      before={
+        <Select
+          label="Step agents, executor"
+          onChange={(executor) => {
+            onChange(executor === "local" ? { ...localSteps, model: "", host: "" } : undefined);
+          }}
+          options={[
+            ["claude", "Claude Code"],
+            ["local", "A local model"],
+          ]}
+          value={local === undefined ? "claude" : "local"}
+        />
+      }
+      hint={
+        local === undefined
+          ? `Ratchet starts a new agent for each attempt at a step. ${value !== undefined && !("executor" in value) && effortsOf(value.model).length === 0 ? `Boss gives Ratchet the model for these agents. The chosen model has no effort levels.` : "Boss gives Ratchet the model and the effort for these agents."}`
+          : "A model on your own machine works the steps of a build. The build agent and the review agent still use Claude Code."
+      }
+      {...(local === undefined
+        ? {}
+        : {
+            instead: (
+              <div className={styles.local}>
+                <TextField
+                  code
+                  label="Model"
+                  onChange={(model) => {
+                    onChange({ ...local, model });
+                  }}
+                  problem={tried && local.model.trim() === "" ? "Enter the name of the model, as the host knows it." : undefined}
+                  value={local.model}
+                />
+                <TextField
+                  code
+                  wraps
+                  hint="Enter the address of the server that runs the model."
+                  label="Host"
+                  onChange={(host) => {
+                    onChange({ ...local, host });
+                  }}
+                  problem={tried ? hostProblem(local.host) : undefined}
+                  value={local.host}
+                />
+              </div>
+            ),
+          })}
+      label="Step agents"
+      onChange={onChange}
+      same={{ words: "Same as the build agent", role: build }}
+      value={local === undefined ? (value as Role | undefined) : undefined}
+    />
+  );
+}
+
 export function ModelsForm(): ReactNode {
   const form = useSettings("models");
-  const { value, set } = form;
+  const { value, set, tried } = form;
   const keep = useKeep();
+  const { steps } = value;
+  const localWrong = steps !== undefined && "executor" in steps && (steps.model.trim() === "" || hostProblem(steps.host) !== undefined);
   return (
     <>
       <Form
@@ -53,7 +116,7 @@ export function ModelsForm(): ReactNode {
         applies="all projects"
         id="settings"
         onSubmit={() => {
-          form.save(false);
+          form.save(localWrong);
         }}
         title="Models and effort"
       >
@@ -76,13 +139,12 @@ export function ModelsForm(): ReactNode {
             usual={defaults.build}
             value={value.build}
           />
-          <RoleField
-            hint="Ratchet starts a new agent for each attempt at a step. Boss gives Ratchet the model and the effort for these agents."
-            label="Step agents"
-            onChange={(steps) => {
-              set({ steps });
+          <StepsField
+            build={value.build}
+            onChange={(next) => {
+              set({ steps: next });
             }}
-            same={{ words: "Same as the build agent", role: value.build }}
+            tried={tried}
             value={value.steps}
           />
           <RoleField
@@ -116,7 +178,7 @@ export function ModelsForm(): ReactNode {
           />
         </Part>
       </Form>
-      <SaveBar after={`New tasks will use these settings.${keep}`} form={form} note={`The change applies to new tasks, the next review, and your next message to an assistant.${keep}`} />
+      <SaveBar after={`New tasks will use these settings.${keep}`} form={form} wrong={localWrong} note={`The change applies to new tasks, the next review, and your next message to an assistant.${keep}`} />
     </>
   );
 }
@@ -282,7 +344,70 @@ export function RunsForm(): ReactNode {
   );
 }
 
+/** The browsers that get notifications (SET-6). A test or a removal happens at once, and is not part of the form. */
+function Devices(): ReactNode {
+  const { world, acts } = useBoss();
+  const [sent, setSent] = useState<readonly string[]>([]);
+  const list = world.devices ?? [];
+  if (list.length === 0) {
+    return null;
+  }
+  return (
+    <Part about="Each of these browsers gets a notification. A removed device can be added again from that device." title="Devices">
+      <ul className={styles.devices}>
+        {list.map((device) => (
+          <li key={device.name}>
+            <strong>{device.name}</strong>
+            <span>{device.accepted === undefined ? "No notification was accepted yet" : `Last notification accepted: ${device.accepted}`}</span>
+            {device.error !== undefined && <Problem>{device.error}</Problem>}
+            <div className={styles.ways}>
+              {device.gone !== true && (
+                <button
+                  className={text.quietButton}
+                  onClick={() => {
+                    setSent((all) => [...all, device.name]);
+                  }}
+                  type="button"
+                >
+                  Send a test
+                </button>
+              )}
+              <button
+                className={text.quietButton}
+                onClick={() => {
+                  acts.devices(list.filter((d) => d !== device));
+                }}
+                type="button"
+              >
+                Remove
+              </button>
+              <span role="status">{sent.includes(device.name) ? "Test sent" : ""}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Part>
+  );
+}
+
+/** Why this device can't have notifications, and what to do about it (SET-6). There is no button in these cases. */
+const missing = {
+  "home-screen": {
+    what: "This iPhone can get notifications only from Boss on its home screen.",
+    how: "Tap the Share button in Safari, choose Add to Home Screen, and open Boss from its new icon. Then allow notifications there.",
+  },
+  https: {
+    what: "Notifications need an HTTPS address, and this page was opened over HTTP.",
+    how: "Run `boss server install --tailnet` on the machine that runs Boss. Then open Boss at its https address on the tailnet, which `boss server status` shows.",
+  },
+  refused: {
+    what: "Notifications from Boss were refused on this device, so the page can't ask again.",
+    how: "Allow them for Boss in the settings of the browser or of the device, and then load this page again.",
+  },
+} as const;
+
 export function NoticesForm(): ReactNode {
+  const { world } = useBoss();
   const form = useSettings("notices");
   const [asked, setAsked] = useState(false);
   const { value, set } = form;
@@ -313,6 +438,13 @@ export function NoticesForm(): ReactNode {
           value={value.tell}
         />
         <Part title="This device">
+          {world.push !== undefined ? (
+            <>
+              <Problem>{missing[world.push].what}</Problem>
+              <Rich blocks={[missing[world.push].how]} css={text} />
+            </>
+          ) : (
+            <>
           <p>{asked ? "Your browser is asking you for permission. This device gets notifications after you allow them in the browser." : "This device doesn't get notifications from Boss yet."}</p>
           {!asked && (
             <p>
@@ -327,7 +459,10 @@ export function NoticesForm(): ReactNode {
               </button>
             </p>
           )}
+            </>
+          )}
         </Part>
+        <Devices />
       </Form>
       <SaveBar after="This choice now applies to all tasks." form={form} note="The change applies to all tasks as soon as you save it." />
     </>

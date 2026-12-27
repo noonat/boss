@@ -10,28 +10,8 @@ comes from, what happens when it is missing, and what the page keeps.
 Tally. Their data and defaults are invented. When a mockup and a document
 differ in what Boss does, the document applies.
 
-These parts have no mockup:
-
-| Part | What it has |
-| --- | --- |
-| A waiting message | *Change* and *Remove* beside it (CONV-1). *Change* turns it into a text field, and the agent does not get it until the user has saved or canceled. |
-| A project whose plans are beside its code | No conversation. Its priorities can be read and not changed (ASST-1). |
-| A project that is not set up | The fields for its code repositories, in the place of the conversation (SET-3) |
-| An assistant's changes | The files that Boss saved after a turn, and those it restored, with their diff (ASST-3) |
-| A task that is paused, or has ended | *Continue* (TASK-13), or no message box (TASK-11) |
-| Local step agents | A choice of the executor, a model and a host (SET-2) |
-| Devices | A list with *Send a test* and *Remove* (SET-6) |
-| Removing a project | The question, with what stays (SET-3) |
-| A card for the cost limit | The field for an amount (CARD-3) |
-| A card that has changed | The new card, a line that says so, and the text that was written (CARD-4) |
-| *Default* as a model, and the model of the steps in the form for a start | The name that it has now (SET-2) |
-| A message that is refused | The reason, above the message box (CONV-4) |
-| The connection and the server | One line at the top: no connection and since when, Boss is starting, Boss was updated (SERV-6, SERV-8, SERV-9). An action without an answer has *Try again* beside its button (SERV-5). |
-| A task whose record cannot be read | Its name or ID, and the error (SERV-9) |
-| A file with settings that has an error | The error in the place of the form (SET-1) |
-
-Each is made from parts that the mockups have. It is added to the mockups first,
-and the user approves it there.
+A part that has no mockup is made from parts that the mockups have. It is added
+to the mockups first, and the user approves it there.
 
 **Reason.** The user approved the mockups on a phone and a laptop. A new part
 that is first seen in the finished page is more work to change.
@@ -151,6 +131,7 @@ the agent would have to remove them at the end.
 | Working | The one that started first |
 | Not running | `waiting`, then `queued` in the order in which they get a slot (TASK-12), then `paused` |
 | Finished | The newest first |
+| Cannot be read (SERV-9) | By ID. The list is there only when it has a row. |
 | Projects | By name |
 | Plans of a project | Ratchet's order, by group and priority |
 | Ideas | As in `TODO.md` |

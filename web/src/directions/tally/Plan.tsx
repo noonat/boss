@@ -179,6 +179,14 @@ function Moment({ task, step, now, onAsk }: { readonly task: Task; readonly step
   const last = step.attempts.at(-1);
   const action = last?.actions.at(-1);
   const silent = now - lastSeen(task, now);
+  if (task.stopped !== undefined) {
+    return (
+      <>
+        <p className={styles.now}>Stopped by you {span(now - task.stopped)} ago</p>
+        <p className={styles.quiet}>Continue starts this step again.</p>
+      </>
+    );
+  }
   if (task.request !== undefined) {
     return (
       <div className={styles.held}>
@@ -251,15 +259,16 @@ function Current({ task, step, now, detail, onAsk }: CurrentProps): ReactNode {
   if (last === undefined || first === undefined) {
     return null;
   }
-  const held = task.request !== undefined;
+  const halted = task.request?.since ?? task.stopped;
+  const held = halted !== undefined;
   const changed = sum(step.files ?? []);
   const actions = [...last.actions].reverse();
   const command = actions.find((a) => a.kind === "run")?.target;
   // A step that waits ended its graph when it stopped, however long ago that was.
-  const { from, to } = windowOf(first.start, task.request?.since ?? now);
+  const { from, to } = windowOf(first.start, halted ?? now);
   const again = step.attempts.slice(1).flatMap((a, i) => (a.start > from ? [{ at: a.start, label: `Attempt ${i + 2}` }] : []));
   // An attempt that has only begun has no room for its label beside "Now".
-  const labels = again.filter((m, i) => m.at < (held ? (task.request?.since ?? now) : now) - (to - from) * 0.2 && (again[i + 1]?.at ?? to) - m.at > (to - from) * 0.2);
+  const labels = again.filter((m, i) => m.at < (halted ?? now) - (to - from) * 0.2 && (again[i + 1]?.at ?? to) - m.at > (to - from) * 0.2);
   return (
     <li aria-current="step" className={`${styles.step} ${styles.current}`} data-row>
       <div className={styles.row}>
@@ -387,7 +396,7 @@ export function Plan({ task, now, detail = false, onAsk }: PlanProps): ReactNode
   const stage = task.stages.find((s) => s.state === "next");
   // All finished steps have one scale. It is that of the open step's graph, unless a finished step took longer than that covers.
   const open = currentStep(task)?.attempts[0]?.start;
-  const { from, to } = open === undefined ? { from: 0, to: 0 } : windowOf(open, task.request?.since ?? now);
+  const { from, to } = open === undefined ? { from: 0, to: 0 } : windowOf(open, task.request?.since ?? task.stopped ?? now);
   const full = Math.max(to - from, ...task.steps.filter((s) => s.closed !== undefined).map((s) => worked(s, now)));
   const draw = (step: Step) => {
     switch (stepState(task, step)) {

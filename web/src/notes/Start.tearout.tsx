@@ -1,4 +1,4 @@
-import { changes, earlier, groups } from "./notes.js";
+import { changes, earlier, groups, latest } from "./notes.js";
 import type { Change } from "./notes.js";
 import styles from "./Notes.module.css";
 
@@ -17,10 +17,10 @@ function Changes({ of }: { readonly of: readonly Change[] }) {
 export function AllMockups() {
   return (
     <main className={styles.start}>
-      <h1>Boss mockups, round seven</h1>
+      <h1>Boss mockups, round eight</h1>
       <p>
-        In this round, all interface text was rewritten, the columns became resizable, and several decisions were built in. Three mockups are
-        new: removing a task, deleting commits together with a repository, and an SSH key that GitHub refuses.
+        This round adds the parts of the page that had no mockup. They are in the first four groups below, which start with New. The other
+        mockups are the ones from before.
       </p>
       <p>
         All projects, tasks, and numbers are invented, and no button has an effect outside this page. The bar above each mockup has a note about
@@ -41,7 +41,9 @@ export function AllMockups() {
           </ul>
         </section>
       ))}
-      <h2>What this round changed</h2>
+      <h2>What this round added</h2>
+      <Changes of={latest} />
+      <h2>What round seven changed</h2>
       <Changes of={changes} />
       <h2>What round six added</h2>
       <Changes of={earlier} />

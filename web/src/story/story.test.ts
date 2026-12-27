@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { waitingForYou } from "../shared/desk.js";
-import { cases, cost, crewAt, currentStep, historyOf, mainNow, shares, stepActions, stretches, totals, waited, worked } from "./index.js";
+import { cases, cost, crewAt, currentStep, endedTask, historyOf, limitTask, mainNow, pausedTask, shares, stepActions, stretches, totals, waited, worked, runnerModels, effortsOf, setupLine, at } from "./index.js";
+import { continued, halted, running } from "../shared/desk.js";
 import type { Item, Task } from "./index.js";
 
 const stages = ["working", "question", "next", "review"] as const;
@@ -123,4 +124,59 @@ it("reviews the files that the steps changed", () => {
   const api = files.filter((f) => !f.path.startsWith("src/"));
   const paths = (list: typeof files) => new Set(list.map((f) => f.path)).size;
   expect(request?.reviews?.map((r) => r.files)).toEqual([paths(api), paths(web)]);
+});
+
+describe("the parts that were added later", () => {
+  it("has a task at its limit, which has cost more than the limit", () => {
+    const task = limitTask();
+    expect(cost(task)).toBeGreaterThanOrEqual(task.limit);
+    expect(Number(task.request?.amount?.start)).toBeGreaterThan(cost(task));
+  });
+
+  it("runs nothing in a task that was stopped or has ended", () => {
+    for (const task of [pausedTask(), endedTask()]) {
+      const actions = [...task.steps.flatMap(stepActions), ...task.items.flatMap((i) => (i.kind === "activity" ? i.actions : []))];
+      expect(actions.filter((a) => a.running === true)).toEqual([]);
+      expect(task.steps.flatMap((s) => s.attempts).filter((a) => a.end === undefined)).toEqual([]);
+      expect(task.request).toBeUndefined();
+    }
+  });
+
+  it("closes every step of the ended task", () => {
+    expect(endedTask().steps.filter((s) => s.closed === undefined)).toEqual([]);
+  });
+});
+
+describe("a model that only the steps can use", () => {
+  it("is not offered to the runner's agents, and has no effort level", () => {
+    expect(runnerModels).not.toContain("haiku-4-5");
+    expect(effortsOf("haiku-4-5")).toEqual([]);
+    expect(setupLine({ model: "haiku-4-5", effort: "medium" })).toBe("haiku-4-5");
+  });
+});
+
+describe("a task that was stopped and continued", () => {
+  const before = crewAt("working")[0];
+  if (before === undefined) {
+    throw new Error("the story has no task");
+  }
+  const stopped = halted(before, at("14:10"));
+  const again = continued(before, stopped, at("14:12"));
+
+  it("keeps the closed attempt and starts the step again", () => {
+    expect(running(stopped)).toBe(false);
+    expect(running(again)).toBe(true);
+    expect(again.steps[3]?.attempts).toHaveLength((before.steps[3]?.attempts.length ?? 0) + 1);
+    expect(again.items.slice(-2).map((i) => (i.kind === "session" ? i.title : i.kind))).toEqual(["You stopped the task", "You continued the task"]);
+  });
+
+  it("can be stopped again", () => {
+    expect(running(halted(again, at("14:13")))).toBe(false);
+  });
+
+  it("waits again when it had not started", () => {
+    const held = { ...before, state: "queued" as const, hold: "Waiting for a slot.", steps: [] };
+    const back = continued(held, halted(held, at("14:10")), at("14:12"));
+    expect([back.state, back.hold]).toEqual(["queued", "Waiting for a slot."]);
+  });
 });

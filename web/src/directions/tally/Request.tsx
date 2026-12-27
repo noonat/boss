@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import type { ReactNode } from "react";
 
 import { clock, money, setupLine, span } from "../../story/index.js";
@@ -6,6 +6,7 @@ import type { Request, Time } from "../../story/index.js";
 import { useAnswer } from "../../shared/answer.js";
 import { Grow } from "../../shared/Grow.js";
 import { Rich } from "../../shared/Rich.js";
+import { Facts, TextField } from "./Fields.js";
 import { ProjectLink } from "./Project.js";
 import styles from "./Request.module.css";
 import text from "./text.module.css";
@@ -20,15 +21,20 @@ interface RequestCardProps {
 export function RequestCard({ request, now, onAnswer }: RequestCardProps): ReactNode {
   const form = useAnswer(request);
   const id = useId();
-  const ready = form.text !== undefined;
+  const { amount } = request;
+  const [sum, setSum] = useState(amount?.start ?? "");
+  const low = amount !== undefined && !(Number(sum) > amount.above);
+  // An amount is the answer of a card that has a field for one.
+  const given = amount === undefined ? form.text : low ? undefined : `Raised the limit to $${Number(sum).toFixed(2)}`;
+  const ready = given !== undefined;
   return (
     <form
       className={styles.card}
       aria-labelledby={`${id}-ask`}
       onSubmit={(e) => {
         e.preventDefault();
-        if (form.text !== undefined) {
-          onAnswer(form.text);
+        if (given !== undefined) {
+          onAnswer(given);
         }
       }}
     >
@@ -38,7 +44,23 @@ export function RequestCard({ request, now, onAnswer }: RequestCardProps): React
       <h2 className={styles.ask} id={`${id}-ask`} tabIndex={-1}>
         {request.ask}
       </h2>
+      {request.changed !== undefined && (
+        <p className={styles.changed} role="alert">
+          {request.changed}
+        </p>
+      )}
       {request.why !== undefined && <Rich blocks={request.why} css={text} />}
+      {request.facts !== undefined && <Facts rows={request.facts} />}
+      {amount !== undefined && (
+        <TextField
+          before="$"
+          label={amount.label}
+          onChange={setSum}
+          problem={low ? `Enter an amount above ${money(amount.above)}, which the task has cost already.` : undefined}
+          unit=""
+          value={sum}
+        />
+      )}
       {request.reviews !== undefined && (
         <ul className={styles.facts}>
           {request.reviews.map((r) => (
@@ -105,6 +127,17 @@ export function RequestCard({ request, now, onAnswer }: RequestCardProps): React
         <button className={text.button} disabled={!ready} type="submit">
           {request.kind === "ack" && form.own.trim() !== "" ? "Send this answer" : request.action}
         </button>
+        {request.unanswered === true && given !== undefined && (
+          <button
+            className={text.quietButton}
+            onClick={() => {
+              onAnswer(given);
+            }}
+            type="button"
+          >
+            Try again
+          </button>
+        )}
         {request.other !== undefined && (
           <button
             className={text.quietButton}
@@ -116,7 +149,13 @@ export function RequestCard({ request, now, onAnswer }: RequestCardProps): React
             {request.other}
           </button>
         )}
-        <p className={styles.then}>{request.then}</p>
+        {request.unanswered === true ? (
+          <p className={styles.lost} role="alert">
+            Boss has not answered. Trying again can't send your answer twice.
+          </p>
+        ) : (
+          <p className={styles.then}>{request.kind === "ack" && request.sends !== undefined && form.own.trim() !== "" ? request.sends : request.then}</p>
+        )}
       </div>
     </form>
   );

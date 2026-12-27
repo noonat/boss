@@ -71,8 +71,43 @@
     font-size: 0.9375rem;
   }
 
-  .waiting button {
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
     margin-top: 0.4rem;
+  }
+
+  .rewrite {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  /* One line of a message does not need the room of a description. */
+  .rewrite textarea.field {
+    min-height: 2.75rem;
+    font-weight: 600;
+  }
+
+  .hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .diff {
+    padding-block: 0.25rem 0.5rem;
+    color: var(--ink);
+  }
+
+  .after {
+    max-width: var(--measure);
+    margin-top: 1.1rem;
+    padding-top: 0.9rem;
+    border-top: 3px solid var(--ink);
   }
 
   .turn,
@@ -99,6 +134,10 @@
 
   .closed .why {
     display: block;
+  }
+
+  .session > .activity {
+    margin-block: 0;
   }
 
   .activity {
@@ -160,6 +199,7 @@
     .session,
     .closed,
     .activity,
+    .after,
     .request {
       margin-inline-start: var(--margin);
     }

@@ -25,6 +25,31 @@
     max-width: var(--measure);
   }
 
+  .refused {
+    padding-block: 0.35rem 0.5rem;
+  }
+
+  .lost {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 0.15rem 0.45rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .paused {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 0.15rem 0.45rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
   .write {
     display: flex;
     align-items: flex-end;
@@ -177,6 +202,30 @@
     padding-top: 0.3rem;
   }
 
+  .stopRow {
+    padding-top: 0.5rem;
+  }
+
+  /* At the end of the line below the box, as quiet as the numbers beside it. */
+  .stopTask {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--slate);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .stopTask:hover {
+    color: var(--ink);
+  }
+
   .gauge {
     position: relative;
     display: block;
@@ -216,7 +265,8 @@
       gap: 1.1rem;
     }
 
-    .setup {
+    .setup,
+    .stopRow {
       display: none;
     }
 
@@ -235,6 +285,25 @@
     .line,
     .numbers {
       gap: 0.85rem;
+    }
+  }
+
+  /* The button that stops a task needs room on the line. The gaps give most of
+   * it, and where that is not enough, the button takes a line of its own. */
+  @media (min-width: 64rem) {
+    .line:has(.stopTask) {
+      flex-wrap: wrap;
+      gap: 0 0.6rem;
+    }
+
+    .line:has(.stopTask) .numbers {
+      gap: 0.6rem;
+    }
+
+    .stopTask {
+      min-height: 1.75rem;
+      margin-inline-start: auto;
+      padding-block: 0.3rem;
     }
   }
 

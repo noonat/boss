@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { count, emptyWorld, inOrder, setupLine, slot, startOf } from "../../story/index.js";
-import type { Making, PlanFile, Repository, Role, Start, Task, World } from "../../story/index.js";
+import { count, defaults as usualSettings, emptyWorld, inOrder, setupLine, slot, startOf } from "../../story/index.js";
+import type { Making, PlanFile, Repository, Role, Settings, Start, Task, World } from "../../story/index.js";
 import { AnyOf, Bar, Form, More, PickField, Problem, Setup, TextField } from "./Fields.js";
 import fields from "./Fields.module.css";
 import { useBoss, useLink } from "./go.js";
@@ -77,7 +77,7 @@ export function newTask({ world, plan, project, words, name, repos, role, limit,
   const said = words.trim().split(/[.\n]/)[0] ?? "";
   const title = plan?.title ?? `${said.slice(0, 1).toUpperCase()}${said.slice(1)}`;
   const home = world.projects.find((p) => p.name === project)?.home ?? "specs";
-  const all = [home, ...repos];
+  const all = [...new Set([home, ...repos])];
   const goes = start.way === "now";
   const when = world.now;
   const agentName = plan === undefined ? agentNames.find((g) => g.of.test(words)) : undefined;
@@ -111,6 +111,14 @@ export interface StartProps {
   /** What the task is about, as far as it is known. */
   readonly words?: string;
   readonly onCancel: () => void;
+}
+
+/** What works the steps of a build. Without a choice of their own, it is the model of the build agent (SET-2). */
+export function stepsLine(steps: Settings["steps"], build: Role): string {
+  if (steps === undefined) {
+    return `The steps use ${setupLine(build)}, the same as the build agent.`;
+  }
+  return "executor" in steps ? `The steps use ${steps.model}, a local model at ${steps.host}.` : `The steps use ${setupLine(steps)}, which you set for step agents.`;
 }
 
 /** One line that says what a plan needs from another place, for the plans to choose from. */
@@ -192,12 +200,14 @@ export function useStart({ plan, project: given, words: before = "", onCancel }:
   };
   const stopped = start.way === "can't";
   const home = own?.home ?? "specs";
+  // Plans beside the code make one repository of the two.
+  const beside = code.some((r) => r.name === home);
   const details = (
     <More
-      open={tried && (badName !== undefined || none !== undefined)}
+      open={(plan === undefined && own?.code.length === 0) || (tried && (badName !== undefined || none !== undefined))}
       words={
         <>
-          <strong>Repositories:</strong> {[...repos, home].join(", ")}
+          <strong>Repositories:</strong> {[...new Set([...repos, home])].join(", ")}
           {name !== "" && (
             <>
               <br />
@@ -209,12 +219,12 @@ export function useStart({ plan, project: given, words: before = "", onCancel }:
       }
     >
       <AnyOf
-        hint={`The workspace also contains ${home}, because the plans are in that repository.`}
+        hint={beside ? `The plans are in ${home}, so the workspace always contains it.` : `The workspace also contains ${home}, because the plans are in that repository.`}
         label="Repositories"
         onChange={(next) => {
           setChosen(fromPlan === undefined ? next : next.filter((r) => !fromPlan.includes(r)));
         }}
-        options={code.map((r) => ({ value: r.name, label: r.name, ...(fromPlan?.includes(r.name) === true ? { fixed: true, why: "The plan uses this repository." } : r.about === "" ? {} : { why: r.about }) }))}
+        options={code.map((r) => ({ value: r.name, label: r.name, ...(fromPlan?.includes(r.name) === true ? { fixed: true, why: "The plan uses this repository." } : beside && r.name === home ? { fixed: true, why: "The plans are in this repository." } : r.about === "" ? {} : { why: r.about }) }))}
         problem={none}
         value={repos}
       />
@@ -299,6 +309,7 @@ export function useStart({ plan, project: given, words: before = "", onCancel }:
             {waits}
             <div className={styles.what}>
               <p>The agents work through the steps on their own, and the build stops when it needs you. You review all changes in Eyeball before they land.</p>
+              <p>{stepsLine(world.settings.steps, role)}</p>
               {acks.length > 0 && (
                 <ul>
                   {acks.map((a) => (
@@ -335,7 +346,7 @@ export function useStart({ plan, project: given, words: before = "", onCancel }:
       form="start"
       note={usual}
     >
-      <Setup limit={limit} onLimit={setLimit} onRole={setRole} problem={badLimit} role={role} />
+      <Setup limit={limit} onLimit={setLimit} onRole={setRole} problem={badLimit} role={role} usual={(plan === undefined ? usualSettings.draft : usualSettings.build).model} />
     </Bar>
   );
   return { body, bar, state: plan === undefined ? (given ?? "A draft, or the build of a plan") : stopped ? "Can't be built yet" : plan.waits !== undefined ? `Waiting for ${plan.waits.name}` : planLine(world, plan) };

@@ -193,10 +193,22 @@
     pointer-events: none;
   }
 
+  /* Side by side where both can be read, which "Default: sonnet-5-6" needs 10.5rem for. */
   .pair {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
     gap: 0.6rem;
+  }
+
+  /* On a phone the model picker needs 3px more than the usual padding leaves. */
+  @media (max-width: 26rem) {
+    .pair .pick:first-child:not(:only-child) select {
+      padding-inline: 0.55rem 1.75rem;
+    }
+
+    .pair .pick:first-child:not(:only-child) svg {
+      inset-inline-end: 0.6rem;
+    }
   }
 
   .pair.alone {

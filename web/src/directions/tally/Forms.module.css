@@ -102,6 +102,31 @@
     border-top: 3px solid var(--ink);
   }
 
+  .local {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding-top: 0.6rem;
+  }
+
+  .devices li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-block: 0.7rem 0.8rem;
+    border-top: 1px solid var(--paper-line);
+    line-height: 1.4;
+  }
+
+  .devices li:last-child {
+    border-bottom: 1px solid var(--paper-line);
+  }
+
+  .devices li > span {
+    color: var(--slate);
+    font-size: 0.9375rem;
+  }
+
   .reasons li {
     display: grid;
     padding-block: 0.6rem;

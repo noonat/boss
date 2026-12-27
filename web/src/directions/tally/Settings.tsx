@@ -10,6 +10,7 @@ import { LimitsForm, MachineForm, ModelsForm, NoticesForm, RunsForm } from "./Ge
 import { useBoss, useLink } from "./go.js";
 import { GroupHead } from "./GroupHead.js";
 import { ProjectForm } from "./ProjectForm.js";
+import { FileError } from "./FileError.js";
 import { Rail } from "./Rail.js";
 import { NewRepositoryForm, RepositoryForm } from "./RepositoryForm.js";
 import styles from "./Settings.module.css";
@@ -54,6 +55,12 @@ function lineOf(repo: Repository): string {
 function Open({ open, removing, tried }: { readonly open: string; readonly removing: boolean; readonly tried: boolean }): ReactNode {
   const [kind = "", ...rest] = open.split(":");
   const name = rest.join(":");
+  const { world } = useBoss();
+  // The general settings are in one file, and no form is filled from a file with an error.
+  const found = general.find((g) => g === kind);
+  if (found !== undefined && world.broken !== undefined) {
+    return <FileError broken={world.broken} title={titles[found]} />;
+  }
   switch (kind) {
     case "limits":
       return <LimitsForm />;
@@ -66,7 +73,7 @@ function Open({ open, removing, tried }: { readonly open: string; readonly remov
     case "repo":
       return name === "new" || name.startsWith("new:") ? <NewRepositoryForm name={name.slice(4)} /> : <RepositoryForm name={name} removing={removing} />;
     case "project":
-      return <ProjectForm name={name === "new" ? undefined : name} />;
+      return <ProjectForm name={name === "new" ? undefined : name} removing={removing} />;
     default:
       return <ModelsForm />;
   }
@@ -132,7 +139,7 @@ function List({ world, shown }: { readonly world: World; readonly shown: string 
 export interface TallySettingsProps {
   /** The form that is open. Without one, a phone shows the list and a laptop shows the first form. */
   readonly open?: string;
-  /** Opens a repository at the question about removing it. */
+  /** Opens a repository or a project at the question about removing it. */
   readonly removing?: boolean;
   /** Save was pressed already. */
   readonly tried?: boolean;

@@ -73,9 +73,11 @@ before the receipt is in the record, the agent gets the message twice.
 | A handoff is being written (CONV-6) | It waits, and goes to the new session. |
 | The agent's question is open, and the message is not the user's | It waits until the question is answered (CARD-5). |
 
-A waiting message shows what it waits for, and can be changed or removed. One
-that was given shows that the agent gets it after the current action. In both
-cases, a button stops the turn or the run, so that the message arrives at once.
+A waiting message shows what it waits for, and can be changed or removed. While
+the user changes it, it is not given to the agent until the user has saved or
+canceled. One that was given shows that the agent gets it after the current
+action. In both cases, a button stops the turn or the run, so that the message
+arrives at once.
 
 A message of the user's needs no slot. One from an assistant or from Boss that
 starts a turn of a task does (the overview's limit on agents).

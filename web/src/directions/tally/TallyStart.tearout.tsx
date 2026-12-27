@@ -1,4 +1,4 @@
-import { bossItems, mainNow, notMade, slot, startOf, worldAt } from "../../story/index.js";
+import { bossItems, localSteps, mainNow, notMade, slot, startOf, worldAt } from "../../story/index.js";
 import { App } from "./App.js";
 import { TallyHome } from "./Home.js";
 import { newTask } from "./Start.js";
@@ -56,4 +56,9 @@ const failed = {
 
 export function Failed() {
   return <App place={{ at: "task", id: failed.id }} world={{ ...free, tasks: [...free.tasks, failed] }} />;
+}
+
+/** The step agents use a local model, whatever model the build is started with. */
+export function Steps() {
+  return <App place={{ at: "plan", file: "berth-list.md" }} world={{ ...free, settings: { ...free.settings, steps: localSteps } }} />;
 }

@@ -8,6 +8,20 @@ export type Model = (typeof models)[number];
 export const efforts = ["low", "medium", "high", "xhigh", "max"] as const;
 export type Effort = (typeof efforts)[number];
 
+/** What Claude Code's list says about each model (AGENT-13). The agents of the runner need `auto` (SET-2). */
+const listed: Readonly<Record<Model, { readonly auto: boolean; readonly efforts: readonly Effort[] }>> = {
+  "opus-5-5": { auto: true, efforts },
+  "sonnet-5-6": { auto: true, efforts },
+  "haiku-4-5": { auto: false, efforts: [] },
+};
+
+/** The models that an agent of the runner can use. The steps of a build can use every model. */
+export const runnerModels: readonly Model[] = models.filter((m) => listed[m].auto);
+
+export function effortsOf(model: Model): readonly Effort[] {
+  return listed[model].efforts;
+}
+
 export type ActionKind = "read" | "search" | "edit" | "run" | "subagent";
 
 /** Time inside a turn in which neither the model nor a tool worked. */
@@ -110,10 +124,18 @@ export interface Choice {
   readonly recommended?: boolean;
 }
 
+/** What Boss did with the files that an assistant changed in a turn (ASST-3). */
+export interface FileDiff {
+  readonly path: string;
+  /** In a few words, such as "1 line added". */
+  readonly words: string;
+  readonly diff: string;
+}
+
 /** One request to the user. */
 export interface Request {
   readonly id: string;
-  readonly kind: "question" | "ack" | "failure" | "code-review" | "start-tasks";
+  readonly kind: "question" | "ack" | "failure" | "code-review" | "start-tasks" | "limit";
   readonly from: string;
   readonly since: Time;
   readonly ask: string;
@@ -121,6 +143,20 @@ export interface Request {
   readonly short: string;
   readonly why?: readonly Block[];
   readonly choices?: readonly Choice[];
+  /** What Boss read itself and the user needs to know to decide. */
+  readonly facts?: readonly { readonly name: string; readonly value: string }[];
+  /** A field for an amount of dollars, which has to be above `above`. */
+  readonly amount?: { readonly label: string; readonly start: string; readonly above: number };
+  /** What happens when the user sends text of their own in place of confirming. */
+  readonly sends?: string;
+  /** Says that this card is not the one that the user answered. */
+  readonly changed?: string;
+  /** What the user had written when the card changed, or before an answer got lost. */
+  readonly kept?: string;
+  /** The choice that was made before an answer got lost. */
+  readonly picked?: number;
+  /** An answer was sent, and Boss has not answered it. */
+  readonly unanswered?: boolean;
   /** Repositories to review in Eyeball. */
   readonly reviews?: readonly { readonly repo: string; readonly files: number; readonly added: number; readonly removed: number; readonly lands: string }[];
   /** Tasks to create. */
@@ -137,7 +173,8 @@ export interface Request {
 
 export type Item =
   | { readonly kind: "session"; readonly at: Time; readonly title: string; readonly why: string }
-  | { readonly kind: "you"; readonly at: Time; readonly text: string; readonly delivered?: string; /** When the request that this answers was made. */ readonly since?: Time }
+  | { readonly kind: "you"; readonly at: Time; readonly text: string; readonly delivered?: string; /** When the request that this answers was made. */ readonly since?: Time; /** A message that is waiting keeps this while it is changed. */ readonly id?: string }
+  | { readonly kind: "changes"; readonly at: Time; readonly title: string; readonly why: string; readonly files: readonly FileDiff[]; /** Boss put these files back, and did not save them. */ readonly restored?: boolean }
   | { readonly kind: "agent"; readonly at: Time; readonly who: string; readonly blocks: readonly Block[]; readonly turn?: Turn; readonly streaming?: boolean }
   | { readonly kind: "activity"; readonly at: Time; readonly actions: readonly Action[]; readonly seconds: number }
   | { readonly kind: "step"; readonly at: Time; readonly n: number; readonly text: string; readonly detail: string };
@@ -203,6 +240,12 @@ export interface Task {
   readonly named?: { readonly title: string; readonly name: string };
   /** The line of TODO.md that it began with. */
   readonly idea?: string;
+  /** When the user stopped it. */
+  readonly stopped?: Time;
+  /** When it ended, and in a few words how. */
+  readonly ended?: { readonly at: Time; readonly words: string };
+  /** A message that was sent, and that Boss has not answered. */
+  readonly unsent?: boolean;
 }
 
 /** Creating a workspace: a fetch, a worktree and the setup commands for each repository, and then Boss's own files. */

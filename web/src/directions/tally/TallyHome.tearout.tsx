@@ -1,4 +1,4 @@
-import { bossItems, crewAt, eveningItems, finished, mainNow, paused, ready, worldAt } from "../../story/index.js";
+import { bossItems, crewAt, eveningItems, finished, mainNow, paused, ready, unreadable, worldAt } from "../../story/index.js";
 import { App } from "./App.js";
 import { TallyHome } from "./Home.js";
 import { UnevenLists } from "./Uneven.js";
@@ -32,4 +32,14 @@ export function Idle() {
 
 export function Uneven() {
   return <App world={worldAt("working", mainNow.working)}><UnevenLists /></App>;
+}
+
+const busy = <TallyHome items={bossItems.slice(0, 4)} lists={busyLists} now={mainNow.working} tasks={crewAt("working")} />;
+
+export function Unreadable() {
+  return <App world={{ ...worldAt("working", mainNow.working), unreadable }}>{busy}</App>;
+}
+
+export function Starting() {
+  return <App notice={{ kind: "starting" }} world={worldAt("working", mainNow.working)}>{busy}</App>;
 }

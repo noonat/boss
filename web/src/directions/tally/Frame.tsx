@@ -3,9 +3,12 @@ import type { CSSProperties, ReactNode, RefObject } from "react";
 
 import { covered, scrollerOf, toTop, useFollow, useKeyboard } from "../../shared/scroll.js";
 import { useFontsReady } from "../../shared/desk.js";
+import { clock } from "../../story/index.js";
 import { useColumns } from "./columns.js";
 import { Edge } from "./Edge.js";
 import styles from "./Frame.module.css";
+import { useBoss } from "./go.js";
+import type { Notice } from "./go.js";
 import { Chevron, Hold } from "./Marks.js";
 
 /** What a phone shows between the line at the top and the message box. A laptop shows all of it. */
@@ -58,6 +61,17 @@ interface FrameProps {
   readonly keyboard?: number | undefined;
 }
 
+function noticeWords(notice: Notice): string {
+  switch (notice.kind) {
+    case "offline":
+      return `No connection to Boss since ${clock(notice.since)}. This page shows what it had then.`;
+    case "starting":
+      return "Boss is starting. It refuses every action until it is ready.";
+    case "updated":
+      return "Boss was updated. This page loads again when you have sent or cleared your text.";
+  }
+}
+
 /**
  * The columns of every screen. On a laptop each column is one scroll area from
  * its top edge to its bottom edge, and nothing inside it scrolls up or down. On
@@ -68,6 +82,23 @@ export function Frame({ id, view, onView, line, others, rail, title, led = false
   useKeyboard();
   const columns = useColumns();
   const fonts = useFontsReady();
+  const { notice } = useBoss();
+  const top = useRef<HTMLParagraphElement>(null);
+  const [tall, setTall] = useState(0);
+  // The line at the top of a phone stays below this one, which can take two lines there.
+  useLayoutEffect(() => {
+    const el = top.current;
+    if (el === null) {
+      return;
+    }
+    const seen = new ResizeObserver(() => {
+      setTall(el.offsetHeight);
+    });
+    seen.observe(el);
+    return () => {
+      seen.disconnect();
+    };
+  }, [notice]);
   const places = useRef<Record<string, number>>({});
   const [shown, setShown] = useState(false);
   useFollow({ root, thread: list, shown: shown && form === undefined && !(`${id} talk` in places.current), asked, id, from });
@@ -133,19 +164,24 @@ export function Frame({ id, view, onView, line, others, rail, title, led = false
     } else if (over > 0) {
       box.scrollTop = over + 1;
     }
-  }, [id, view, atStep, fonts, root, form]);
+  }, [id, view, atStep, fonts, root, form, tall]);
 
   const own = view === "side" && rail !== undefined ? false : view !== "talk";
   return (
     <div
-      className={`${styles.screen} ${rail === undefined ? styles.two : ""} ${form === undefined ? "" : styles.form} ${led ? styles.led : ""}`}
+      className={`${styles.screen} ${rail === undefined ? styles.two : ""} ${form === undefined ? "" : styles.form} ${led ? styles.led : ""} ${notice === undefined ? "" : styles.noticed}`}
       data-direction="tally"
       data-leaves={line.leave !== undefined}
       data-view={view}
       ref={root}
-      style={{ "--rail": `${columns.width.rail}px`, "--plan": `${columns.width.plan}px`, "--home": `${columns.width.home}px`, ...(keyboard === undefined ? {} : { "--typing": `${keyboard}px` }) } as CSSProperties}
+      style={{ "--rail": `${columns.width.rail}px`, "--plan": `${columns.width.plan}px`, "--home": `${columns.width.home}px`, "--notice": `${tall}px`, ...(keyboard === undefined ? {} : { "--typing": `${keyboard}px` }) } as CSSProperties}
       {...(keyboard === undefined ? {} : { "data-typing": true })}
     >
+      {notice !== undefined && (
+        <p className={styles.notice} data-stays="notice" ref={top} role="status">
+          {noticeWords(notice)}
+        </p>
+      )}
       <div className={`${styles.stays} ${own && rail === undefined ? styles.none : ""}`} data-stays="top">
         <button
           {...(line.leave === undefined ? { "aria-expanded": view !== "talk" } : {})}

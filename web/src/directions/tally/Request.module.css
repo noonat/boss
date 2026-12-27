@@ -24,6 +24,17 @@
     line-height: 1.22;
   }
 
+  .changed {
+    padding: 0.7rem 0.9rem 0.8rem;
+    background: var(--paper-press);
+    font-weight: 600;
+  }
+
+  .lost {
+    flex: 1 1 14rem;
+    font-weight: 600;
+  }
+
   .choices {
     display: flex;
     flex-direction: column;

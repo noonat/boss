@@ -1,3 +1,4 @@
+import { effortsOf } from "./types.js";
 import type { Action, Effort, FileChange, Model, Step, Task, Time } from "./types.js";
 
 export function at(clock: string): Time {
@@ -33,6 +34,11 @@ export function span(seconds: number): string {
   return rest === 0 ? `${Math.floor(minutes / 60)}\u00a0h` : `${Math.floor(minutes / 60)}\u00a0h\u00a0${rest}\u00a0min`;
 }
 
+/** What is wrong with the address of a local model's server. */
+export function hostProblem(host: string): string | undefined {
+  return /^https?:\/\/[^\s/]+/.test(host.trim()) ? undefined : "Enter an address that starts with http:// or https://.";
+}
+
 export function money(dollars: number): string {
   return `$${dollars.toFixed(2)}`;
 }
@@ -40,9 +46,9 @@ export function money(dollars: number): string {
 /** The levels of effort as labels. */
 export const effortNames: Readonly<Record<Effort, string>> = { low: "Low", medium: "Medium", high: "High", xhigh: "Extra high", max: "Max" };
 
-/** opus-5-5, High effort */
+/** "opus-5-5, High effort", or the name alone for a model that has no effort levels. */
 export function setupLine(setup: { readonly model: Model; readonly effort: Effort }): string {
-  return `${setup.model}, ${effortNames[setup.effort]} effort`;
+  return effortsOf(setup.model).length === 0 ? setup.model : `${setup.model}, ${effortNames[setup.effort]} effort`;
 }
 
 export function count(n: number, one: string, many = `${one}s`): string {
@@ -108,7 +114,7 @@ export function stepState(task: Task, step: Step): StepState {
   if (step.attempts.length === 0) {
     return "next";
   }
-  return step.attempts.at(-1)?.end === undefined ? "working" : task.request === undefined ? "working" : "stopped";
+  return step.attempts.at(-1)?.end === undefined ? "working" : task.request === undefined && task.stopped === undefined ? "working" : "stopped";
 }
 
 /** The step that is open now: the one being worked, or the one that stopped. */

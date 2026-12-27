@@ -4,15 +4,16 @@ import type { ReactNode } from "react";
 import { bossItems, brokenRepositories, lostWith, priorities } from "../../story/index.js";
 import type { Repository, World } from "../../story/index.js";
 import { BossContext } from "./go.js";
-import type { Acts, Place } from "./go.js";
+import type { Acts, Notice, Place } from "./go.js";
 import { TallyHome } from "./Home.js";
 import { heldRows } from "./Lists.js";
+import { pausedNow } from "../../shared/desk.js";
 import { TallyPlan, TallyProject } from "./ProjectPage.js";
 import { TallySettings } from "./Settings.js";
 import { TallyTask } from "./Task.js";
 
 const listsOf = (world: World) => [
-  { title: "Not running", rows: [...heldRows(world.tasks), ...world.still], first: 5 },
+  { title: "Not running", rows: [...heldRows(world.tasks), ...pausedNow(world.tasks).map((t) => ({ title: t.title, project: t.project, detail: t.doing ?? "Paused", task: t.id })), ...world.still], first: 5 },
   { title: "Finished", rows: world.over, first: 3 },
 ];
 
@@ -50,6 +51,8 @@ interface AppProps {
   readonly place?: Place;
   /** Forms that were changed before the mockup opened. */
   readonly edits?: Readonly<Record<string, unknown>>;
+  /** The line at the top about the connection or the server. */
+  readonly notice?: Notice;
   /** Opens with a screen that is put together for one mockup, until the user goes somewhere else. */
   readonly children?: ReactNode;
 }
@@ -59,7 +62,7 @@ interface AppProps {
  * same, because the viewer takes all of it for the name of the mockup. The
  * browser's Back leads to the place before.
  */
-export function App({ world: first, place: opens, edits: changed = {}, children }: AppProps): ReactNode {
+export function App({ world: first, place: opens, edits: changed = {}, notice, children }: AppProps): ReactNode {
   const [world, setWorld] = useState(first);
   const [place, setPlace] = useState(opens);
   const [visit, setVisit] = useState(0);
@@ -127,6 +130,9 @@ export function App({ world: first, place: opens, edits: changed = {}, children 
       settings: (settings) => {
         setWorld((w) => ({ ...w, settings }));
       },
+      devices: (devices) => {
+        setWorld((w) => ({ ...w, devices }));
+      },
       priority: (file, next) => {
         const priority = priorities.find((p) => p === next);
         setWorld((w) => ({
@@ -143,6 +149,7 @@ export function App({ world: first, place: opens, edits: changed = {}, children 
   const boss = useMemo(
     () => ({
       world,
+      notice,
       acts,
       edits,
       visit,
@@ -156,7 +163,7 @@ export function App({ world: first, place: opens, edits: changed = {}, children 
         setVisit((n) => n + 1);
       },
     }),
-    [world, acts, edits, visit],
+    [world, notice, acts, edits, visit],
   );
   return <BossContext value={boss}>{place === undefined ? children : <Screen key={place.at === "settings" ? "settings" : visit} place={place} world={world} />}</BossContext>;
 }

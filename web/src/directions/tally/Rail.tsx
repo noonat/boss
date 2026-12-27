@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 
 import { span } from "../../story/index.js";
 import type { Task, Time } from "../../story/index.js";
-import { heldBack, waitingForYou, workingNow } from "../../shared/desk.js";
+import { heldBack, pausedNow, waitingForYou, workingNow } from "../../shared/desk.js";
 import { sinceLine, stateLine } from "../../shared/report.js";
 import { useBoss, useLink } from "./go.js";
 import type { Place } from "./go.js";
 import { GroupHead } from "./GroupHead.js";
-import { Hold } from "./Marks.js";
+import { Cross, Hold } from "./Marks.js";
 import styles from "./Rail.module.css";
 
 interface RailProps {
@@ -45,7 +45,7 @@ export function Rail({ tasks, now, task: open, project, settings = false, onSele
       >
         <span className={styles.edge}>{task.request !== undefined && <Hold />}</span>
         <span className={styles.name}>{task.name}</span>
-        <span className={styles.time}>{task.request !== undefined ? span(now - task.request.since) : task.hold === undefined ? sinceLine(task, now) : ""}</span>
+        <span className={styles.time}>{task.request !== undefined ? span(now - task.request.since) : task.stopped !== undefined ? span(now - task.stopped) : task.hold === undefined ? sinceLine(task, now) : ""}</span>
         <span className={styles.line}>{task.request === undefined ? stateLine(task, now) : task.request.short}</span>
       </button>
     </li>
@@ -70,6 +70,17 @@ export function Rail({ tasks, now, task: open, project, settings = false, onSele
       <Group rows={waitingForYou(tasks).map(row)} title="Waiting for you" />
       <Group rows={workingNow(tasks).map(row)} title="Working" />
       <Group rows={heldBack(tasks).map(row)} title="Waiting to start" />
+      <Group rows={pausedNow(tasks).map(row)} title="Paused" />
+      <Group
+        rows={(world.unreadable ?? []).map((u) => (
+          <li className={styles.unread} key={u.id}>
+            <Cross />
+            <span className={styles.name}>{u.id}</span>
+            <span className={styles.line}>{u.error}</span>
+          </li>
+        ))}
+        title="Can't be read"
+      />
       <Group rows={world.projects.map((p) => <li key={p.name}>{place({ at: "project", name: p.name }, p.name, p.name === project)}</li>)} title="Projects" />
     </>
   );

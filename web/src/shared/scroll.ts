@@ -32,7 +32,7 @@ const bottomOf = (el: HTMLElement) => el.scrollHeight - el.scrollTop - el.client
 export function covered(root: HTMLElement): { readonly top: number; readonly bottom: number } {
   const height = (name: string) => root.querySelector<HTMLElement>(`[data-stays="${name}"]`)?.offsetHeight ?? 0;
   const note = Number.parseFloat(getComputedStyle(root).getPropertyValue("--note")) || 0;
-  return { top: height("top") + note, bottom: height("bottom") };
+  return { top: height("notice") + height("top") + note, bottom: height("bottom") };
 }
 
 /** Scrolls so that the top of `el` is just under what covers the page. */

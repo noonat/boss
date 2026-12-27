@@ -9,6 +9,7 @@ declare const styles: {
   readonly row: string;
   readonly settings: string;
   readonly time: string;
+  readonly unread: string;
   readonly ways: string;
 };
 export default styles;

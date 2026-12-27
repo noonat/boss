@@ -2,7 +2,7 @@ import { createContext, useContext } from "react";
 import type { MouseEvent } from "react";
 
 import { mainNow, worldAt } from "../../story/index.js";
-import type { Project, Repository, Settings, Task, World } from "../../story/index.js";
+import type { Device, Project, Repository, Settings, Task, World } from "../../story/index.js";
 
 /** Every place that a screen can lead to. */
 export type Place =
@@ -21,10 +21,15 @@ export interface Acts {
   readonly project: (name: string, next: Project) => void;
   readonly settings: (next: Settings) => void;
   readonly priority: (file: string, next: string) => void;
+  readonly devices: (next: readonly Device[]) => void;
 }
+
+/** What the line at the top says about the connection and the server (SERV-6, SERV-8, SERV-9). */
+export type Notice = { readonly kind: "offline"; readonly since: number } | { readonly kind: "starting" } | { readonly kind: "updated" };
 
 export interface Boss {
   readonly world: World;
+  readonly notice?: Notice | undefined;
   /** Counts the places that were gone to, so that going to the same one again is seen. */
   readonly visit: number;
   /** Forms with changes that are not saved, by the place in the settings. */
@@ -42,7 +47,7 @@ export const BossContext = createContext<Boss>({
   visit: 0,
   edit: nothing,
   go: nothing,
-  acts: { start: nothing, remove: nothing, repository: nothing, project: nothing, settings: nothing, priority: nothing },
+  acts: { start: nothing, remove: nothing, repository: nothing, project: nothing, settings: nothing, priority: nothing, devices: nothing },
 });
 
 export function useBoss(): Boss {

@@ -18,7 +18,19 @@ export interface Change {
   readonly did: readonly string[];
 }
 
-/** What this round changed, by request. */
+/** What round eight added. */
+export const latest: readonly Change[] = [
+  {
+    on: "The parts that had no mockup",
+    did: [
+      "Every part in the table of docs/screens.md has a mockup now. They are in the first four groups on this page, and each is made from parts that the other screens have.",
+      "Some screens that were already there have something new. A waiting message has Change and Remove. A model picker offers the default with its current name, and the step agents have a choice of executor. The form for a build says what works the steps. The settings of a project end with a button that removes it. The details of a task's message box have Stop the task, and the model pickers offer only the models that the agent can use.",
+      "Of the new parts, only the card for the cost limit and the card that changed have the attention color. A lost connection, a paused task, and an error in a file do not, because the documents keep the color for what waits for the user.",
+    ],
+  },
+];
+
+/** What round seven changed, by request. */
 export const changes: readonly Change[] = [
   {
     on: "The text",
@@ -117,6 +129,176 @@ export const earlier: readonly Change[] = [
 
 export const groups: readonly NoteGroup[] = [
   {
+    title: "New: a task",
+    notes: [
+      {
+        name: "TallyTask--ChangingMessage",
+        title: "Task, changing a waiting message",
+        about: "The message that waits for step 4 is open as a text field. The agent does not get it until you save or cancel. A waiting message has Change and Remove beside the button that stops the step.",
+        tryIt: "Change the text and save it, or press Cancel. Then remove the message.",
+      },
+      {
+        name: "TallyTask--Stopping",
+        title: "Task, stopping it",
+        about: "Stop the task is in the details of the message box. A laptop has it at the end of the line below the box, and a phone has it in the panel that the context button opens. It is there while the task works, is queued or waits.",
+        tryIt: "Press Stop the task, and then Continue.",
+        decide: "Whether this is the right place for the button.",
+      },
+      {
+        name: "TallyTask--Paused",
+        title: "Task, paused",
+        about: "The user stopped this task during step 4. A stop has no card and no attention color, because nothing has to be asked. Continue is above the message box, and a message continues the task too.",
+        tryIt: "Press Continue, or write a message.",
+      },
+      {
+        name: "TallyTask--Ended",
+        title: "Task, ended",
+        about: "This task has landed, and its last step is closed. The conversation can be read, and there is no message box. The end of the conversation says why, and what the task cost.",
+      },
+      {
+        name: "TallyTask--CostLimit",
+        title: "Task, at its cost limit",
+        about: "The first attempt at step 4 took the task over its limit, so Boss started nothing else. The card has the cost, the limit, and what was going to start. The field has the cost plus the default limit of a build.",
+        tryIt: "Enter an amount below the cost, and then raise the limit.",
+      },
+      {
+        name: "TallyTask--CardChanged",
+        title: "Task, a card that changed",
+        about: "The user wrote an answer while the gates ran again after a new commit. Boss did not use the answer. The new card says so, and the text that was written is still in its field.",
+        tryIt: "Change the text and send it, or clear it and confirm.",
+      },
+      {
+        name: "TallyTask--Refused",
+        title: "Task, a refused message",
+        about: "/clear is a command that Boss does not send. The reason is above the message box, and the text stays in the box.",
+        tryIt: "Send /model opus, then /compact, and then a path such as /etc/hosts.",
+      },
+    ],
+  },
+  {
+    title: "New: a project",
+    notes: [
+      {
+        name: "TallyProject--BesideCode",
+        title: "Project, plans beside its code",
+        about: "The plans of dock-sensors are in the same repository as its code, so the project has no assistant. The page says so, and the priorities can be read and not changed. Plans and ideas can be drafted and built as in any project.",
+        tryIt: "Open a plan, or an idea.",
+      },
+      {
+        name: "TallyProject--NotSetUp",
+        title: "Project, not set up",
+        about: "boat-yard was pushed from another machine, so Boss does not know which code it changes. The fields for the code repositories are where the conversation will be. Until they are saved, the project has no assistant.",
+        tryIt: "Press Save the repositories without a choice. Then choose one and save.",
+      },
+      {
+        name: "TallyProject--Changes",
+        title: "Project, what an assistant changed",
+        about: "After a turn, Boss saves the files that an assistant may change, and puts back every other change. The conversation shows both, with the diff. The diff of a file that was put back is open.",
+        tryIt: "Open the diff of a saved file.",
+      },
+    ],
+  },
+  {
+    title: "New: settings and starting",
+    notes: [
+      {
+        name: "TallySettings--NamedModel",
+        title: "Settings, a model by its full name",
+        about: "Each model picker offers the default as a choice of its own, with the name that the default has now. The draft agent here has opus-5-5 chosen by name, so it keeps that model when the default changes. The review agent uses the default, which has the same name today.",
+        tryIt: "Choose Default for the draft agent. The bar appears, because this is a change. Then choose haiku-4-5 for the step agents. It has no effort levels, and only the steps can use it.",
+      },
+      {
+        name: "TallySettings--LocalSteps",
+        title: "Settings, local step agents",
+        about: "The step agents have a choice of executor. A local model has a name and the address of its host, and no effort level.",
+        tryIt: "Choose Claude Code, then A local model again. Press Save with an empty field.",
+      },
+      {
+        name: "TallyStart--Steps",
+        title: "Start, a build with local step agents",
+        about: "The form for a build says what works the steps. Here it is the local model of the settings, whatever model is chosen below for the build agent. TallyStart--Build shows the usual case, in which the steps follow the choice below.",
+      },
+      {
+        name: "TallySettings--Devices",
+        title: "Settings, devices",
+        about: "The page lists each device that gets notifications, with the last one that was accepted and its last error. A device that the push service no longer knows can only be removed.",
+        tryIt: "Scroll to Devices. Send a test, and remove a device.",
+      },
+      {
+        name: "TallySettings--NoNotifications",
+        title: "Settings, notifications on an iPhone",
+        about: "Safari on an iPhone can get notifications only when the page is on the home screen. The page says so in the place of the button. It has no attention color. TallySettings--NoHttps and TallySettings--RefusedNotifications show the other two reasons.",
+        tryIt: "Scroll to This device.",
+      },
+      {
+        name: "TallySettings--NoHttps",
+        title: "Settings, notifications without HTTPS",
+        about: "Without an HTTPS address, no browser can get notifications. The page names the command that makes one, and has no button.",
+        tryIt: "Scroll to This device.",
+      },
+      {
+        name: "TallySettings--RefusedNotifications",
+        title: "Settings, notifications refused",
+        about: "A browser does not ask again after a refusal, so the page has no button. It says where to change the permission.",
+        tryIt: "Scroll to This device.",
+      },
+      {
+        name: "TallySettings--RemovingProject",
+        title: "Settings, removing a project",
+        about: "The question says what Boss removes and what stays. The button is at the end of the settings of a project.",
+        tryIt: "Press Remove nursery-stock. The project is then listed as one that is not set up.",
+      },
+      {
+        name: "TallySettings--CannotRemoveProject",
+        title: "Settings, a project with open tasks",
+        about: "A project with an open task is not removed. The page lists these tasks.",
+      },
+      {
+        name: "TallySettings--FileError",
+        title: "Settings, a file with an error",
+        about: "settings.json has a key that Boss does not know. The error is in the place of every form that is filled from this file. The list beside it shows what Boss read last.",
+      },
+    ],
+  },
+  {
+    title: "New: the connection and errors",
+    notes: [
+      {
+        name: "TallyTask--Offline",
+        title: "No connection",
+        about: "The line at the top says that there is no connection, and since when. It has no attention color. It stays at the top of a phone while the page scrolls. The buttons of this mockup still act. On the real page they would get no answer, and would offer Try again as in the mockup of a message with no answer.",
+      },
+      {
+        name: "TallyHome--Starting",
+        title: "Boss is starting",
+        about: "The page and its updates work already, and every action is refused until Boss has found what is running. The mockup does not show the refusal.",
+      },
+      {
+        name: "TallyTask--Updated",
+        title: "Boss was updated",
+        about: "The page loads itself again as soon as no text is being typed and no action waits. Until then, the line at the top says that Boss was updated.",
+      },
+      {
+        name: "TallyTask--NoAnswer",
+        title: "No answer to a card",
+        about: "The answer to a question was sent, and Boss has not said that it has it. Try again is beside the button, and it cannot send the answer twice.",
+        tryIt: "Scroll to the end of the card, and press Try again.",
+      },
+      {
+        name: "TallyTask--NotSent",
+        title: "No answer to a message",
+        about: "The same for a message. The text stays in the box until Boss has answered.",
+        tryIt: "Press Try again.",
+      },
+      {
+        name: "TallyHome--Unreadable",
+        title: "Home, a record that can't be read",
+        about: "Boss cannot read the record of one task. Its ID and the error are below the tasks that work, and the other tasks are not affected. A laptop also has it in the list on the left of each task.",
+        tryIt: "On a phone, scroll to Can't be read.",
+      },
+    ],
+  },
+  {
     title: "A task",
     notes: [
       {
@@ -125,8 +307,7 @@ export const groups: readonly NoteGroup[] = [
         about:
           "A build is 23 minutes into step 4 of 7. The tasks are on the left, the plan is in the middle, and the conversation is on the right. The plan shows the finished steps, the open step with its graph, its last actions, and its todos, and then the next steps.",
         tryIt:
-          "Drag the two edges between the columns, and double-click an edge to reset it. Point at the graph and at the actions below it. After 15 seconds, the task Pot labels asks a question and moves up in the list without taking the focus. Then send a message, which waits because a run takes no messages, and press the button that stops step 4 to deliver it.",
-        decide: "Whether the finished steps should stay as one line each, or fold into a single line when there are many.",
+          "Drag the two edges between the columns, and double-click an edge to reset it. Point at the graph and at the actions below it. After 15 seconds, the task Pot labels asks a question and moves up in the list without taking the focus. Then send a message, which waits because a run takes no messages, and change or remove it, or press the button that stops step 4 to deliver it.",
       },
       {
         name: "TallyTask--Question",
@@ -148,7 +329,6 @@ export const groups: readonly NoteGroup[] = [
         about:
           "This mockup is for a phone. The conversation is scrolled back to 13:27, in the middle of an answer. It has 739 of 844 px, or 555 of 660 px with Safari's bars. New messages do not move the text while the end of the conversation is out of view.",
         tryIt: "Scroll in both directions. The line at the top has a fixed height, so the text does not jump.",
-        decide: "Whether the line at the top should also hide while scrolling down. That adds 48 px, but it hides whether the task is working and whether another task is waiting.",
       },
       {
         name: "TallyTask--Typing",
@@ -163,7 +343,6 @@ export const groups: readonly NoteGroup[] = [
         about:
           "This is the same step with its details open: the output of the running command, every changed file with its line counts, the commands that close the step, and the actions of each attempt.",
         tryIt: "Point at a changed file and at an action in the list. New lines of output appear after a few seconds.",
-        decide: "Whether the line counts of a changed file should have a color. The recommendation is no.",
       },
       {
         name: "TallyTask--NextStep",
@@ -176,7 +355,6 @@ export const groups: readonly NoteGroup[] = [
         title: "Task, in review",
         about:
           "All steps before landing are closed, and the changes are waiting for a review in Eyeball. No step is open, so the plan has only the small graphs of the finished steps. It also shows what comes after the review, including the confirmation that step 7 needs.",
-        decide: "Whether two reviews in one task should be one card, as here, or two.",
       },
       {
         name: "TallyTask--Removing",
@@ -190,7 +368,6 @@ export const groups: readonly NoteGroup[] = [
         title: "Draft of a plan",
         about:
           "The agent writes a plan and discusses it. The open questions are first, then what its two subagents read, and then the text written so far. Bold words say which question the user will have to answer. They do not have the attention color, because nothing is waiting for the answer yet.",
-        decide: "Whether a draft needs a graph too. It has none here, because the questions say more about its progress.",
       },
     ],
   },
@@ -203,7 +380,6 @@ export const groups: readonly NoteGroup[] = [
         about:
           "Home shows seven tasks in four projects, with the conversation with Boss beside them. All graphs cover the same hour, so they show which agents worked at the same time. Scan checks stopped before this hour, so it has a sentence in place of a graph. A phone shows the tasks first and the conversation behind a button.",
         tryIt: "Drag the edge between the tasks and the conversation. Point at a graph, press the name of a project, or open a task. All tasks, at the top left, leads back to this page.",
-        decide: "Whether the detail of a graph should open at once with a mouse, or after the tenth of a second that it needs now.",
       },
       {
         name: "TallyHome--Idle",
@@ -215,7 +391,6 @@ export const groups: readonly NoteGroup[] = [
         title: "Home, uneven lists",
         about: "This mockup shows the lower part of Home by itself, with counts that are hard to lay out: one and many, many and one, none and two, three and none, and a list that is one row over its limit.",
         tryIt: "Press Show 11 more. The list grows, and nothing scrolls inside it.",
-        decide: "Whether Finished should have three rows at first, or none until it is opened.",
       },
       {
         name: "TallyBoss--Asking",
@@ -223,7 +398,6 @@ export const groups: readonly NoteGroup[] = [
         about:
           "The user asks what is going on and then asks for two tasks. Boss shows what it will start, with the model, the effort, and the cost limit of each task. Nothing starts before the button is pressed. This is the same page as Home, and a phone shows the conversation first.",
         tryIt: "Start both tasks, or write what to change.",
-        decide: "Whether Boss should always show this card before it starts a task that was asked for in words.",
       },
     ],
   },
@@ -243,7 +417,6 @@ export const groups: readonly NoteGroup[] = [
         about:
           "The queue has fourteen plans, some in two groups and some without a group. The groups come from the plans, and Ratchet orders by group first. The states here are draft, in review, approved, building, waiting for another plan, changed after the approval, and parked. Parked plans are behind a button.",
         tryIt: "Open the plan about invoices on the first working day, which changed after its approval, and press Show 1 parked plan.",
-        decide: "Whether an approved plan should come before one that is already being built. Ratchet's order does not depend on the state, and this page keeps that order.",
       },
       {
         name: "TallyProject--Answering",
@@ -277,7 +450,7 @@ export const groups: readonly NoteGroup[] = [
         name: "TallyStart--Build",
         title: "Start, a build",
         about:
-          "This is an approved plan before it has a task. The whole plan can be read in the middle. The form says what the user will have to confirm and how each repository lands. On a phone, the plan is behind the button at the top, and the Start button stays visible while the plan is read.",
+          "This is an approved plan before it has a task. The whole plan can be read in the middle. The form says what the user will have to confirm, which model works the steps, and how each repository lands. On a phone, the plan is behind the button at the top, and the Start button stays visible while the plan is read.",
         tryIt: "Clear the cost limit and press the Start button. Then open the line with the repositories. The repositories of the plan cannot be removed, but others can be added.",
       },
       {
@@ -289,8 +462,7 @@ export const groups: readonly NoteGroup[] = [
       {
         name: "TallyStart--WillWait",
         title: "Start, waiting for a plan",
-        about: "The plan depends on Card payments, which is still being built. The build can be started now, and Boss begins when that plan is ready. The build is based on the changes of that task, because they have not landed.",
-        decide: "Whether such a build should wait by itself, as here, or whether Boss should refuse it until the other plan is ready.",
+        about: "The plan depends on Card payments, which is still being built. The build can be started now, and Boss begins when that plan is ready. The build is based on the changes of that task, because they have not landed. Refusing the start was rejected, because the user would have to come back for it.",
       },
       {
         name: "TallyStart--CannotStart",
@@ -337,7 +509,6 @@ export const groups: readonly NoteGroup[] = [
         title: "Repositories, not signed in",
         about: "This is the first repository on a new machine, and it has an HTTPS address. Git has no sign-in for GitHub, and the page shows its error and the two commands that have to be run on the machine. The error was measured without a sign-in. Git gives the same one for an address that does not exist, so the page mentions that too.",
         tryIt: "Copy the commands. Then press Try again, which fails again in this mockup.",
-        decide: "This is open: nobody has tested whether Boss can start the gh sign-in from the browser. Until then, the page shows the commands and does not offer a button for it.",
       },
       {
         name: "TallyRepositories--KeyRefused",
@@ -379,7 +550,6 @@ export const groups: readonly NoteGroup[] = [
         title: "First use, nothing set up",
         about: "Boss is installed and has no data. Home shows the four things that are missing, with the next one in bold. A repository for plans can be created on GitHub in the browser. It needs at least one file, because Boss cannot work with an empty repository.",
         tryIt: "Go through all four. Every address on github.com is accepted, such as https://github.com/owner/plans.git.",
-        decide: "Whether Boss should create the repository for plans by itself. It cannot do so today.",
       },
       { name: "TallyFirst--Halfway", title: "First use, halfway", about: "Both repositories are added, and a project is next. A finished row stays in the list and says what was added." },
       { name: "TallyFirst--FirstDraft", title: "First use, first draft", about: "This is the first project, with the form for its first plan. Later drafts use the same form." },
@@ -391,15 +561,14 @@ export const groups: readonly NoteGroup[] = [
       {
         name: "TallySettings--AtRest",
         title: "Settings, models",
-        about: "The page has the model and the effort for each kind of agent. There is no bar at the bottom while nothing has changed. The review agent and the assistants are in the documents, but the documents do not say that their model can be chosen.",
+        about: "The page has the model and the effort for each kind of agent. There is no bar at the bottom while nothing has changed. The documents say that each of these models can be chosen. The default is a choice of its own in each picker, with the name that the model has now.",
         tryIt: "Change a model. The bar appears and says which tasks the change applies to.",
       },
       {
         name: "TallySettings--Changed",
         title: "Settings, unsaved changes",
-        about: "Two limits were changed. The number of agents applies to all tasks at once, and the cost limit applies only to new tasks. The bar says both. Three agents are working and the new limit is two, so the hint says that these agents continue.",
+        about: "Two limits were changed. The number of agents applies to all tasks at once, and the cost limit applies only to new tasks. The bar says both. Three agents are working and the new limit is two, so the hint says that these agents continue, as the documents say.",
         tryIt: "Clear a field and press Save. Then press Undo.",
-        decide: "What a lower limit does to agents that are already working. The mockup lets them continue, and the documents do not cover this case.",
       },
       {
         name: "TallySettings--Refused",
@@ -414,14 +583,12 @@ export const groups: readonly NoteGroup[] = [
       {
         name: "TallySettings--Notifications",
         title: "Settings, notifications",
-        about: "The page lists the events that Boss sends a message about, and it has one button for this device. How the messages are sent is an open question in the documents. The button assumes browser notifications.",
-        decide: "Whether browser notifications are the method. On an iPhone, they work only when Boss is on the home screen.",
+        about: "The page lists the events that Boss sends a notification about, and it has one button for this device. Notifications are sent by web push to each device that allows them. TallySettings--Devices shows the list of those devices.",
       },
       {
         name: "TallySettings--Project",
         title: "Settings of a project",
-        about: "The page has the repositories and the branch of one project. The general settings that apply to it are listed at the end with their values, and each of them links to the page where it can be changed.",
-        decide: "Whether a project should have its own models and limits. The documents do not define any, so they are only shown.",
+        about: "The page has the repositories and the branch of one project. The general settings that apply to it are listed at the end with their values, and each of them links to the page where it can be changed. A project cannot override them. The button that removes the project is below.",
       },
       {
         name: "TallySettings--NewProject",
@@ -446,7 +613,6 @@ export const groups: readonly NoteGroup[] = [
         about:
           "The page shows the graph by itself at the size of the open step and at the size of a row on Home, with an invented history for each case. An action that is shorter than one block gets a whole block, so short actions stay visible. Actions that overlap are drawn as one block, and the detail says how many there were.",
         tryIt: "Point at a graph, tap it and drag, or select it with Tab and use the arrow keys, Home, and End. Escape closes the detail, and so does a tap elsewhere.",
-        decide: "Whether Boss can know all of this. Tool calls and turns are in the output of the agent. The times inside a step of Ratchet are only in its log, which is not a stable format, so Ratchet would have to report them.",
       },
     ],
   },

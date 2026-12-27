@@ -10,6 +10,8 @@ import { Frame } from "./Frame.js";
 import type { View } from "./Frame.js";
 import { useBoss, useLink } from "./go.js";
 import { stateNames, Swatch } from "./Graph.js";
+import { GroupHead } from "./GroupHead.js";
+import { Cross } from "./Marks.js";
 import styles from "./Home.module.css";
 import { Lists } from "./Lists.js";
 import type { List } from "./Lists.js";
@@ -105,6 +107,7 @@ export function TallyHome({ tasks, now: base, lists, items, request, first = "si
           {empty ? <Missing /> : seen.length === 0 && <p className={styles.idle}>{idle ?? "No agent is working, and no task is waiting for you."}</p>}
           <TaskGroup now={now} project tasks={waiting} title="Waiting for you" />
           <TaskGroup now={now} project tasks={working} title="Working" />
+          <Unreadable />
           <Projects />
           <Lists lists={lists} />
         </div>
@@ -146,6 +149,26 @@ export function TallyHome({ tasks, now: base, lists, items, request, first = "si
       }
       view={view}
     />
+  );
+}
+
+/** Tasks whose record Boss cannot read, with the error. The other tasks work (SERV-9). */
+function Unreadable(): ReactNode {
+  const { world } = useBoss();
+  const list = world.unreadable ?? [];
+  return list.length === 0 ? null : (
+    <section>
+      <GroupHead count={list.length} title="Can't be read" wide />
+      <ul>
+        {list.map((u) => (
+          <li className={styles.unread} key={u.id}>
+            <Cross />
+            <code className={text.code}>{u.id}</code>
+            <span>{u.error}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

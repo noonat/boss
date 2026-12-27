@@ -150,6 +150,25 @@
     padding-top: 0.5rem;
   }
 
+  .unread {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    gap: 0.1rem 0.7rem;
+    padding-block: 0.6rem 0.7rem;
+    line-height: 1.35;
+  }
+
+  .unread > code {
+    font-weight: 700;
+  }
+
+  .unread > span {
+    grid-column: 2;
+    color: var(--slate);
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+  }
+
   @media (min-width: 64rem) {
     .toTalk {
       display: none;

@@ -13,8 +13,8 @@ export interface AnswerForm {
 
 /** The user's answer to a request: a choice, or their own words, which win. */
 export function useAnswer(request: Request): AnswerForm {
-  const [choice, setChoice] = useState<number>();
-  const [own, setOwn] = useState("");
+  const [choice, setChoice] = useState<number | undefined>(request.picked);
+  const [own, setOwn] = useState(request.kept ?? "");
   const label = choice === undefined ? undefined : request.choices?.[choice]?.label;
   const plain = request.choices === undefined ? request.action : undefined;
   return {

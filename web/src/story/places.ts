@@ -380,8 +380,18 @@ const moveBoat: Task = {
 };
 
 export interface Role {
+  /** The full name. */
   readonly model: Model;
   readonly effort: Effort;
+  /** The user chose this full name. Without it the model is the default, and the name is the one that the default has now (SET-2). */
+  readonly named?: boolean;
+}
+
+/** Step agents that a model on the user's own machine works (SET-2). */
+export interface LocalSteps {
+  readonly executor: "local";
+  readonly model: string;
+  readonly host: string;
 }
 
 /** What is set for all of Boss. */
@@ -389,7 +399,7 @@ export interface Settings {
   readonly draft: Role;
   readonly build: Role;
   /** Absent while the steps of a run use what the build agent uses. */
-  readonly steps?: Role | undefined;
+  readonly steps?: Role | LocalSteps | undefined;
   readonly review: Role;
   readonly boss: Role;
   readonly assistants: Role;
@@ -429,6 +439,16 @@ export const defaults: Settings = {
 
 export const settings: Settings = { ...defaults, agents: "4", prefix: "sam/" };
 
+/** A browser that gets notifications (SET-6). */
+export interface Device {
+  readonly name: string;
+  /** When the last notification was accepted. */
+  readonly accepted?: string;
+  readonly error?: string;
+  /** The push service says that it is gone, and Boss sends nothing more to it. */
+  readonly gone?: boolean;
+}
+
 /** Everything that Boss knows, at one moment. */
 export interface World {
   readonly now: Time;
@@ -440,6 +460,13 @@ export interface World {
   /** Tasks that only have a line. */
   readonly still: readonly Row[];
   readonly over: readonly Row[];
+  /** What this device lacks for notifications (SET-6): the home screen of an iPhone, an HTTPS address, or a permission that the user refused. */
+  readonly push?: "home-screen" | "https" | "refused";
+  readonly devices?: readonly Device[];
+  /** `settings.json` has an error (SET-1). */
+  readonly broken?: { readonly path: string; readonly error: string };
+  /** Tasks whose record Boss cannot read (SERV-9). */
+  readonly unreadable?: readonly { readonly id: string; readonly error: string }[];
 }
 
 /** The repository that a file of a task is in. */

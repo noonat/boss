@@ -1,8 +1,8 @@
 import { useId } from "react";
 import type { ReactNode } from "react";
 
-import { effortNames, efforts, models, setupLine } from "../../story/index.js";
-import type { Role } from "../../story/index.js";
+import { effortNames, efforts, effortsOf, models, runnerModels, setupLine } from "../../story/index.js";
+import type { Model, Role } from "../../story/index.js";
 import { Grow } from "../../shared/Grow.js";
 import composer from "./Composer.module.css";
 import styles from "./Fields.module.css";
@@ -144,42 +144,67 @@ export function PickField({ label, hint, ...rest }: FieldProps & { readonly opti
   );
 }
 
-const modelOptions = models.map((m): Option => [m, m]);
-const effortOptions = efforts.map((e): Option => [e, `${effortNames[e]} effort`]);
+const modelOption = (model: Model): Option => [model, model];
+
+/** The default as a choice of its own, with the name that it has now (SET-2). Its value is empty. */
+const usualOption = (model: Model): Option => ["", `Default: ${model}`];
+
+interface RoleProps {
+  readonly label: string;
+  readonly value: Role | undefined;
+  readonly onChange: (value: Role | undefined) => void;
+  readonly hint?: string;
+  readonly usual?: Role;
+  readonly same?: { readonly words: string; readonly role: Role };
+  /** Stands between the label and the pickers. */
+  readonly before?: ReactNode;
+  /** Takes the place of the pickers, and of what the label says about the default. */
+  readonly instead?: ReactNode;
+}
 
 /** The model and the effort of one kind of agent. */
-export function RoleField({ label, value, onChange, hint, usual, same }: { readonly label: string; readonly value: Role | undefined; readonly onChange: (value: Role | undefined) => void; readonly hint?: string; readonly usual?: Role; readonly same?: { readonly words: string; readonly role: Role } }): ReactNode {
+export function RoleField({ label, value, onChange, hint, usual, same, before, instead }: RoleProps): ReactNode {
   const role = value ?? same?.role;
+  // Only the steps have a choice to follow another agent, and they can use every model.
+  const offered = (same === undefined ? runnerModels : models).map(modelOption);
+  const levels = value === undefined ? [] : effortsOf(value.model);
+  // A full name that was chosen differs from the default, also while the default has that name.
+  const line = value === undefined ? undefined : `${setupLine(value)}${value.named === true ? " " : ""}`;
   return (
     <fieldset className={styles.field}>
       <legend className={styles.label}>
         {label}{" "}
-        {same === undefined ? (
-          <Usual of={usual === undefined ? undefined : setupLine(usual)} {...(value === undefined ? {} : { value: setupLine(value) })} />
+        {instead !== undefined ? (
+          <Usual of={same === undefined ? undefined : `Default: ${same.words}`} />
+        ) : same === undefined ? (
+          <Usual of={usual === undefined ? undefined : setupLine(usual)} {...(line === undefined ? {} : { value: line })} />
         ) : (
           <Usual of={value === undefined ? "Default" : `Default: ${same.words}`} />
         )}
       </legend>
-      <div className={`${styles.pair} ${value === undefined ? styles.alone : ""}`}>
+      {before}
+      {instead ?? <div className={`${styles.pair} ${levels.length === 0 ? styles.alone : ""}`}>
         <Select
           label={`${label}, model`}
           onChange={(m) => {
-            onChange(m === "" ? undefined : { model: models.find((x) => x === m) ?? "opus-5-5", effort: role?.effort ?? "medium" });
+            const named = models.find((x) => x === m);
+            const effort = role?.effort ?? "medium";
+            onChange(named !== undefined ? { model: named, effort, named: true } : usual === undefined ? undefined : { model: usual.model, effort });
           }}
-          options={same === undefined ? modelOptions : [["", same.words], ...modelOptions]}
-          value={value?.model ?? ""}
+          options={same !== undefined ? [["", same.words], ...offered] : usual !== undefined ? [usualOption(usual.model), ...offered] : offered}
+          value={value === undefined || (usual !== undefined && value.named !== true) ? "" : value.model}
         />
-        {value !== undefined && (
+        {value !== undefined && levels.length > 0 && (
           <Select
             label={`${label}, effort`}
             onChange={(e) => {
               onChange({ ...value, effort: efforts.find((x) => x === e) ?? value.effort });
             }}
-            options={effortOptions}
+            options={levels.map((e): Option => [e, `${effortNames[e]} effort`])}
             value={value.effort}
           />
         )}
-      </div>
+      </div>}
       {hint !== undefined && <p className={styles.hint}>{hint}</p>}
     </fieldset>
   );
@@ -390,7 +415,7 @@ export function Bar({ form, action, onAction, disabled = false, note, other, chi
 }
 
 /** Model, effort and limit of a new task, in the place and the form that they have in a conversation. */
-export function Setup({ role, onRole, limit, onLimit, problem }: { readonly role: Role; readonly onRole: (role: Role) => void; readonly limit: string; readonly onLimit: (limit: string) => void; readonly problem?: string | undefined }): ReactNode {
+export function Setup({ role, usual, onRole, limit, onLimit, problem }: { readonly role: Role; /** The model that the default has now. */ readonly usual: Model; readonly onRole: (role: Role) => void; readonly limit: string; readonly onLimit: (limit: string) => void; readonly problem?: string | undefined }): ReactNode {
   return (
     <>
       {problem !== undefined && <Problem id="limit-problem">{problem}</Problem>}
@@ -399,11 +424,13 @@ export function Setup({ role, onRole, limit, onLimit, problem }: { readonly role
           <select
             aria-label="Model"
             onChange={(e) => {
-              onRole({ ...role, model: models.find((m) => m === e.target.value) ?? role.model });
+              const named = models.find((m) => m === e.target.value);
+              onRole(named === undefined ? { model: usual, effort: role.effort } : { model: named, effort: role.effort, named: true });
             }}
-            value={role.model}
+            value={role.named === true ? role.model : ""}
           >
-            {models.map((m) => (
+            <option value="">{usualOption(usual)[1]}</option>
+            {runnerModels.map((m) => (
               <option key={m}>{m}</option>
             ))}
           </select>
@@ -418,7 +445,7 @@ export function Setup({ role, onRole, limit, onLimit, problem }: { readonly role
             }}
             value={role.effort}
           >
-            {efforts.map((m) => (
+            {effortsOf(role.model).map((m) => (
               <option key={m} value={m}>
                 {effortNames[m]}
               </option>

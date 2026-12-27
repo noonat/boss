@@ -168,6 +168,49 @@
     color: var(--ink);
   }
 
+  .read {
+    cursor: default;
+  }
+
+  .read:hover {
+    background: none;
+  }
+
+  /* Why there is no conversation. A phone has it above the queue, and a laptop in the place of the conversation. */
+  .without,
+  .instead {
+    flex-direction: column;
+    gap: 0.6rem;
+    max-width: var(--measure);
+    color: var(--slate);
+  }
+
+  .without {
+    display: flex;
+    padding-block: 0.75rem 0.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .instead {
+    display: none;
+    padding: 1rem var(--edge);
+  }
+
+  .without .nothing,
+  .instead .nothing {
+    color: var(--ink);
+  }
+
+  @media (min-width: 64rem) {
+    .without {
+      display: none;
+    }
+
+    .instead {
+      display: flex;
+    }
+  }
+
   .empty {
     display: flex;
     flex-direction: column;
