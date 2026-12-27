@@ -2,8 +2,9 @@
 
 Boss's core has no process that runs all the time. Each command reads its files,
 does its work and ends, and several can run at once: two agents, or an agent and
-the user. This document says where the files are, how they are written, and
-which commands wait for each other.
+the user. The runner's server uses the same files and locks. This document says
+where the files are, how they are written, and which commands wait for each
+other.
 
 ## Files
 
@@ -27,10 +28,12 @@ The state folder holds:
 | `kept/<name>-<time>/` | What is kept of a removed workspace for 30 days: copies of ignored files (SAFE-5) and its logs |
 | `logs/<name>/` | Gate logs (INST-3) and setup logs (WORK-7). A removal moves them into the folder above |
 | `fetched/<repository>.json` | When a clone was last fetched (REPO-9). Deleted when the remote changes or the clone is deleted |
-| `locks/` | Lock files (LOCK-3, LOCK-4, AGENT-3, TASK-7) |
+| `locks/` | Lock files (LOCK-3, LOCK-4, AGENT-3, TASK-7, SERV-1) |
 | `conversations/<ID>/` | The record of one conversation of the runner (AGENT-2) |
 | `tasks/<ID>.json`, `tasks/<ID>/` | The record of one task of the runner (TASK-1), and the events of its runs (TASK-7) |
 | `assistant/` | The folder in which Boss's assistant runs, with its notes (ASST-6) |
+| `server.json` | The address on the tailnet (SERV-3) |
+| `server.log`, `server.log.1` | The log of the runner's server (SERV-9), and on macOS `service.log` (SERV-2) |
 | `sockets/` | One Unix socket for each running agent (AGENT-2) |
 
 Boss creates the state folder with mode 0700. It writes nothing into a

@@ -22,7 +22,8 @@ the user of its own reviews, and the runner of everything else that waits for
 the user.
 
 **A server.** Each command runs, prints and ends. A server is needed once
-something has to follow many agents at once, which is the runner's work.
+something has to follow many agents at once, which is the runner's work
+([server.md](server.md)).
 
 **Choosing what to work on next.** `boss project show` lists the plans and their
 status (HOME-6). The user decides which one to start, and the runner's

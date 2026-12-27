@@ -336,6 +336,8 @@ synced, and the command reports the failure and exits non-zero. A landing stops
 before it changes anything. A removal goes on and keeps the branches (SAFE-3),
 and `boss repo remove` is refused.
 
+The runner's server also fetches by itself (SERV-7).
+
 **Reason.** A fetch with nothing new is almost all connection time. In one
 measured case, five of them took 7.5 seconds one after another and 1.75 seconds
 together. In the same case, about 20 connections to GitHub within 12 seconds
@@ -378,6 +380,12 @@ both a file and a folder.
   terminal or in a window
 - has a time limit: 30 minutes for one that uses the network, and 5 minutes for
   any other
+- ends within about a minute when the remote no longer answers, through these
+  settings: `ConnectTimeout=30`, `ServerAliveInterval=15` and
+  `ServerAliveCountMax=4` for ssh, and `http.keepAliveIdle=15` and
+  `http.keepAliveInterval=5` for HTTPS. Boss leaves out the ones for ssh when
+  the user has set `core.sshCommand`, `GIT_SSH_COMMAND` or `GIT_SSH`, and the
+  ones for HTTPS when the user has set either of the two.
 - gets SIGTERM, sent to its whole process group, when it is cancelled or runs
   out of time, and SIGKILL only if it is still running 5 seconds later.
 
@@ -392,8 +400,16 @@ would wait while it holds a lock. Turning off the terminal prompt is not enough:
 with only `GIT_TERMINAL_PROMPT=0`, git 2.56.1 still ran the password program
 that `GIT_ASKPASS` named, and with an empty `GIT_ASKPASS` it ran none, even when
 `core.askPass` or `SSH_ASKPASS` named one. The ssh setting comes from ssh's
-manual and was not tested. The time limit does the same job for a connection
+manual and was not tested. The time limit is the last resort for a connection
 that has stopped responding.
+
+A command that waits for a dead connection holds the repository's lock (LOCK-4),
+so for 30 minutes no other command could use the clone. Both kinds of ssh
+setting are needed. Tested with OpenSSH 10.6 and shorter times, against a server
+that never answers: `ConnectTimeout` alone ended the wait when the server sent
+nothing at all, and not when it stopped after its first line. With the keepalive
+settings too, that ended as well. The minute for HTTPS is calculated from the
+settings and the system's nine attempts, and was not tested.
 
 SIGTERM lets git delete its lock files. After SIGKILL they stay, and a later
 command that needs the same lock fails until someone deletes the file.
@@ -405,8 +421,8 @@ agent first. The two limits are assumed to be long enough, not measured.
 - With no credentials available, a fetch of a private repository over HTTPS
   fails without waiting, and so does one over ssh with a locked key.
 - Pressing Ctrl-C during a fetch leaves no `.lock` file in the clone.
-- A remote that accepts a connection and never answers ends in an error when the
-  limit is reached, and the lock is free afterwards.
+- A remote that accepts a connection and never answers ends in an error within
+  90 seconds, and the lock is free afterwards.
 
-**Rejected.** Setting `GIT_SSH_COMMAND` with ssh's batch mode. It would replace
-an ssh command that the user has configured in git.
+**Rejected.** Setting `GIT_SSH_COMMAND` always, with ssh's batch
+mode. It would replace an ssh command that the user has configured in git.

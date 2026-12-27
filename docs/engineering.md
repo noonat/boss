@@ -19,6 +19,9 @@ makes Go use the local Ratchet. Git ignores that file and `go.work.sum`. Until
 Ratchet is published, GitHub Actions checks out both repositories and writes a
 `go.work` file too.
 
+The program builds the runner's page itself (SERV-8), so only work on the page
+needs Node.
+
 **Reason.** One binary with no other parts is what an agent's machine needs, and
 the user installs both tools the same way.
 
@@ -69,9 +72,10 @@ different answers.
 **Requirement.** Boss uses the standard library, Ratchet, and these modules,
 each for what Ratchet uses it for (Ratchet's ENG-4):
 `github.com/cockroachdb/errors`, `golang.org/x/term` and
-`github.com/urfave/cli/v3`. `github.com/onsi/gomega` is for tests only. A test
-walks the imports and fails on any other module. A module is added to this list
-in the change that first uses it.
+`github.com/urfave/cli/v3`. The runner's server also uses
+`github.com/evanw/esbuild` to build the page (SERV-8). `github.com/onsi/gomega`
+is for tests only. A test walks the imports and fails on any other module. A
+module is added to this list in the change that first uses it.
 
 Boss parses no plan and writes to none. It calls Ratchet's library for both. It
 uses Eyeball, git, `gh` and `claude` by their commands.
@@ -143,17 +147,18 @@ questions from one listing lowered the git processes of its test suite from
 
 ### BLD-5. One package starts every other program
 
-**Requirement.** One package starts git, `gh`, `eyeball`, `claude` and setup
-commands. It gives each its own session, no standard input, the time limits and
-signals of REPO-10, and an environment without the variables that make git use
-another repository (`git rev-parse --local-env-vars`). It returns the process
-group for the record, and adds the operation's ID to the environment (LOCK-7).
-Ratchet's library starts the gates, with the environment that Boss passes in,
-which has the ID too. An agent of the runner gets an input, which its keeper
-writes to, and has no time limit (AGENT-2).
+**Requirement.** One package starts git, `gh`, `eyeball`, `claude`, `tailscale`,
+the system's service command and setup commands. It gives each its own session,
+no standard input, the time limits and signals of REPO-10, and an environment
+without the variables that make git use another repository (`git rev-parse
+--local-env-vars`). It returns the process group for the record, and adds the
+operation's ID to the environment (LOCK-7). Ratchet's library starts the gates,
+with the environment that Boss passes in, which has the ID too. An agent of the
+runner gets an input, which its keeper writes to, and has no time limit
+(AGENT-2).
 
-`gh` and `eyeball` have a time limit of 60 seconds, and setup commands have 30
-minutes. These are judgments.
+`gh`, `eyeball`, `tailscale` and the service command have a time limit of 60
+seconds, and setup commands have 30 minutes. These are judgments.
 
 **Reason.** Boss is often run by an agent, from inside a git hook or from a
 gate. A `GIT_DIR` that is left in the environment would send Boss's commands to

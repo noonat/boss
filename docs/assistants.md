@@ -56,8 +56,8 @@ assistant's (WORK-2), and `boss workspace land` refuses it.
 
 Before a turn starts, Boss syncs the workspace (WORK-9) when the last sync was
 more than 10 minutes ago, and before each new session. When the network fails,
-the turn starts anyway, and the agent and the conversation are told how old the
-code is.
+or the sync takes longer than 30 seconds, Boss cancels it and the turn starts
+anyway, and the agent and the conversation are told how old the code is.
 
 After each turn, Boss looks at the code worktrees. When a file differs from the
 commit that Boss checked out, or the branch has a commit, the conversation shows
@@ -320,7 +320,9 @@ In the same tests, the model had both the instructions and `AGENTS.md`.
    report back.
 5. to push plan changes with `git -C <plan folder> push`, and no other branch
    (AGENT-8), when it is an agent that commits
-6. to write to the user in short, whole sentences, with the result first.
+6. never to use Boss's page or its server's address, because what is done there
+   counts as the user's
+7. to write to the user in short, whole sentences, with the result first.
 
 In addition:
 

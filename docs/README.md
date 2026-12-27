@@ -29,6 +29,7 @@ it.
 | [tasks.md](tasks.md) | TASK | How a task starts, what Boss does next at each point of a draft and of a build, and how a task ends |
 | [cards.md](cards.md) | CARD | Where a card comes from, what each kind shows and does, and what happens to an answer |
 | [assistants.md](assistants.md) | ASST | Where an assistant works and what it can do, how a project's queue is kept, and what every kind of agent is told |
+| [server.md](server.md) | SERV | How the server runs, who can reach it, and how the page stays current |
 | [open-questions.md](open-questions.md) | | Every question that is not decided |
 
 ## How a requirement is written

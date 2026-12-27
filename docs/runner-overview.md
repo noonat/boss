@@ -298,7 +298,7 @@ For the runner and its agents, this table replaces the one in
 | Change `TODO.md` | yes | a project's | yes | no | no |
 | Change a plan's priority | yes | a project's | yes | no | no |
 | Add, change or remove a repository or a project | yes | no | no | no | no |
-| Change Boss's settings | yes | no | no | no | no |
+| Change Boss's settings, or install and stop the server | yes | no | no | no | no |
 | Create a draft task | yes | proposes it on a card | no | no | no |
 | Start a build of an approved plan | yes | proposes it on a card | no | no | no |
 | Continue a run that is blocked or failed | yes | no | when the user asks | no | no |
@@ -322,12 +322,13 @@ Only the user adds or changes a repository in the runner, because its settings
 decide which changes need an approval.
 
 **In the first version, any device on the user's tailnet can act as the user.**
-There is no login. Two risks are accepted. Someone holding an unlocked device
-could approve a landing or tell an agent to run commands. An agent on the
-machine could reach the page and approve its own work, which its instructions
-forbid and nothing prevents. Sarge, a proxy that signs users in, is meant to
-replace this. Boss therefore decides who is asking in one place, so that no
-screen or action has to change.
+There is no login. Three risks are accepted. Someone holding an unlocked device
+could approve a landing or tell an agent to run commands. Another account on the
+machine could do the same through the server's port. An agent on the machine
+could reach the page and approve its own work, which its instructions forbid and
+nothing prevents. Sarge, a proxy that signs users in, is meant to replace this.
+Boss therefore decides who is asking in one place, so that no screen or action
+has to change.
 
 ## The states
 

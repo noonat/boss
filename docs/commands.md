@@ -48,6 +48,15 @@ Workspaces:
 | `boss workspace land` | Lands the approved changes. `--check` only shows them, and `--undo` puts back a landing that stopped | LAND-3 to LAND-6 |
 | `boss workspace remove <name>` | Removes one | SAFE-1 |
 
+The runner's server:
+
+| Command | What it does | Defined in |
+| --- | --- | --- |
+| `boss server run` | Runs it in the terminal | SERV-1 |
+| `boss server install` | Sets it up as a service, and restarts it. `--tailnet` also serves the page on the tailnet | SERV-2, SERV-3 |
+| `boss server uninstall` | Removes the service | SERV-1 |
+| `boss server status` | Says whether it runs, and where | SERV-1 |
+
 The program itself:
 
 | Command | What it does | Defined in |
@@ -271,6 +280,7 @@ required, and its name is in the list `unknown` of the same object.
 | `workspace land --check` | `{"check": {...}}`, also when it exits 1 |
 | A command that changes repositories, a project or a workspace, and `install` | `{"results": [...]}`, one result for each repository or entry |
 | `doc` | `{"text": "..."}` |
+| `server status`, `server install` and `server uninstall` | `{"server": {...}}`. `server run` has no `--json`. |
 | `version` | `{"version": "...", "ratchet": "..."}` |
 | Any command that was refused before it changed anything | `{"error": {...}}` |
 
@@ -352,7 +362,8 @@ list of what is unknown cannot be read that way by mistake.
 `land --check` exits 0 when a landing could start, and also when only the user's
 approval is missing. Then `ready` is `false`. It exits 1 when anything else is
 in the way. `list` and `show` exit 0 when they can print, whatever they show. A
-removal that keeps branches exits 0.
+removal that keeps branches exits 0. `server status` exits 1 when no server
+answers.
 
 **Reason.** These are Ratchet's codes (AGC-14), so an agent that uses both tools
 learns one set. Waiting for the user is the normal state after `--check`, and an

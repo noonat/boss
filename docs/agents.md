@@ -310,7 +310,7 @@ The rules in `--settings` deny these commands for every agent:
 | Command | Why |
 | --- | --- |
 | the commands of INST-5, `ratchet plan append ack`, `ratchet start` with `--out-of-order` | They are the user's decisions. |
-| `boss repo` with `add`, `edit`, `remove` or `import`, `boss project branch`, and `boss workspace` or `boss ws` with `create` or `remove` | The overview's table gives them to the user. |
+| `boss repo` with `add`, `edit`, `remove` or `import`, `boss project branch`, `boss server` with `run`, `install` or `uninstall`, and `boss workspace` or `boss ws` with `create` or `remove` | The overview's table gives them to the user. |
 | `git push` with arguments | It could publish code that nobody approved, or replace commits. |
 | `gh pr create` and `gh pr merge` | Landing opens a pull request, and the user merges it. |
 
