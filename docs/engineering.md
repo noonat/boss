@@ -59,7 +59,7 @@ Boss uses these parts of Ratchet's library (Ratchet's ENG-2):
 - `ratchet plan verify`, with the gates' output as it arrives (LAND-5)
 - the types of the error object and of a plan in JSON (CMD-5).
 
-**Reason.** The runner will be a second caller. In one tool, a server and a
+**Reason.** The runner is a second caller. In one tool, a server and a
 command line each had a rule of their own for the same question, and gave
 different answers.
 
@@ -201,7 +201,8 @@ name of its test:
 
 In the normal suite, `gh`, `eyeball` and `claude` are replaced by fakes. The
 live suite gives each case to the fake and to the real program, and fails when
-they differ.
+they differ. `tailscale` has a fake with recorded answers and is not in the live
+suite, because a test would change what the user's machine serves.
 
 **Reason.** Boss's safety rests on details, such as which command forms an `ask`
 rule stops (INST-5). A new version of Claude Code could change that without an
@@ -293,6 +294,10 @@ value), ENG-10 (lists read from the source), ENG-11 (flaky tests), ENG-12
 (platforms), ENG-13 (a fake of git with contract tests), ENG-14 (`make check`),
 ENG-15 (GitHub Actions) and ENG-16 (conventions as tests). The variable that
 shows stacks is `BOSS_DEBUG`.
+
+`make check` also checks the page: its types, its tests, and that the package
+files and the generated types are current (SERV-8). The tests in browsers
+(SCR-8) run with Chromium there, and with all three browsers in GitHub Actions.
 
 **Reason.** An agent that works on both learns one set of rules. A second set
 for the same questions would have to be compared with the first at every change.

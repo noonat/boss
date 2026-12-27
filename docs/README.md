@@ -33,6 +33,7 @@ it.
 | [settings.md](settings.md) | SET | Where the settings are stored, what each one is, and how Boss notifies the user |
 | [screens.md](screens.md) | SCR | What the mockups cannot show: where the values on the page come from, addresses, lists, and use on a phone or with a keyboard |
 | [open-questions.md](open-questions.md) | | Every question that is not decided |
+| [voice.md](voice.md) | | How to write the documents, code comments and commit messages |
 
 ## How a requirement is written
 

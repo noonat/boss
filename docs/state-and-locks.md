@@ -169,11 +169,13 @@ would be deleted under it.
 
 ### LOCK-5. Locks are taken in one order, and end with the process
 
-**Requirement.** Every lock is a `flock` on an open file. A command takes them
-in this order and never the other way: the workspace lock, the lock that says an
-agent uses the workspace (AGENT-3), one repository lock, the lock of LOCK-2. It
-holds at most one repository lock. Ratchet's locks come last, and Boss holds
-none of its own file locks (LOCK-2) while it calls Ratchet.
+**Requirement.** Every lock is a `flock` on an open file. A process takes them
+in this order and never the other way: the server's lock (SERV-1), the lock of
+one conversation's agent or of one task's run (AGENT-3, TASK-7), the workspace
+lock, the lock that says an agent uses the workspace (AGENT-3), one repository
+lock, the lock of LOCK-2. It holds at most one repository lock. Ratchet's locks
+come last, and Boss holds none of its own file locks (LOCK-2) while it calls
+Ratchet.
 
 Boss never deletes a file in `locks/`. It closes the descriptors when it starts
 another program.
@@ -200,8 +202,8 @@ the background would hold it too, and other workspaces would wait for something
 they cannot see.
 
 **Acceptance.**
-- A test records the order in which each command takes its locks, and fails on
-  any other order.
+- A test records the order in which each command and each process of the runner
+  takes its locks, and fails on any other order.
 - After `kill -9` of a landing, the next command in that workspace gets the lock
   at once.
 

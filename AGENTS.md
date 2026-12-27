@@ -25,8 +25,8 @@ line.
 
 ## Voice
 
-The machine's global writing voice applies (`~/.claude/CLAUDE.md`). Copy it
-into `docs/voice.md` before this repository is published, so it travels.
+[docs/voice.md](docs/voice.md) says how to write the documents, code comments and
+commit messages of this repository.
 
 ## Terms
 
