@@ -8,7 +8,7 @@ describes the work, and it lands the work when the task is done.
 Boss uses two standalone tools and is not part of either: Ratchet drives plans
 and their gates, and Eyeball is where the user reviews an agent's work.
 
-The requirements in `docs/` are being written first, so that a fresh agent can
+The requirements in `docs/` were written first, so that a fresh agent can
 implement Boss from this repository alone. The only code is `web/`, the mockups
 of the runner's screens.
 

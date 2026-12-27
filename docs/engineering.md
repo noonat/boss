@@ -196,8 +196,12 @@ name of its test:
 - for Eyeball, `gh` and Claude Code, in a separate suite that `make live` runs.
   It uses the real programs, a scratch repository on GitHub, a scratch Claude
   Code folder with an API key from the environment, and an Eyeball data folder
-  of its own, so the user gets no notification. It is run before each release,
-  and prints the version of each program.
+  of its own, so the user gets no notification. It prints the version of each
+  program.
+
+The live suite runs only on the user's machine, when the user or an agent that
+the user asked starts it. GitHub Actions never runs it, and `make check` and a
+release do not need it.
 
 In the normal suite, `gh`, `eyeball` and `claude` are replaced by fakes. The
 live suite gives each case to the fake and to the real program, and fails when
@@ -209,8 +213,8 @@ rule stops (INST-5). A new version of Claude Code could change that without an
 error anywhere.
 
 The live suite needs a network, two accounts and some model use, which is too
-much for every change. A change in another program is therefore found at the
-next release and not at once.
+much for every change, and the accounts' secrets stay out of GitHub. The cost is
+that a change in another program is found only when the suite is run.
 
 **Acceptance.**
 - A test reads the list, and fails when a test it names does not exist or a

@@ -142,7 +142,6 @@ export const groups: readonly NoteGroup[] = [
         title: "Task, stopping it",
         about: "Stop the task is in the details of the message box. A laptop has it at the end of the line below the box, and a phone has it in the panel that the context button opens. It is there while the task works, is queued or waits.",
         tryIt: "Press Stop the task, and then Continue.",
-        decide: "Whether this is the right place for the button.",
       },
       {
         name: "TallyTask--Paused",
