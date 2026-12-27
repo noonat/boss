@@ -33,6 +33,7 @@ The user's settings are in `settings.json`, beside `repositories.json` (REPO-1):
 | `workspaces` | The folder new workspaces are created in |
 | `branch_prefix` | Text put before the name to make the branch, such as `sam/` |
 | `server` | The runner's server: its `port`, and the `address` of a proxy in front of it (SERV-3) |
+| `models`, `limits`, `runs`, `notify` | The runner's settings (SET-2) |
 
 **Reason.** With one branch name, a user who sees a branch or a pull request in
 one repository can find the related ones in the others. A prefix is common in

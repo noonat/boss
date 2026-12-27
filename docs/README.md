@@ -30,6 +30,7 @@ it.
 | [cards.md](cards.md) | CARD | Where a card comes from, what each kind shows and does, and what happens to an answer |
 | [assistants.md](assistants.md) | ASST | Where an assistant works and what it can do, how a project's queue is kept, and what every kind of agent is told |
 | [server.md](server.md) | SERV | How the server runs, who can reach it, and how the page stays current |
+| [settings.md](settings.md) | SET | Where the settings are stored, what each one is, and how Boss notifies the user |
 | [open-questions.md](open-questions.md) | | Every question that is not decided |
 
 ## How a requirement is written

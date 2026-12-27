@@ -241,7 +241,7 @@ claude -p --input-format stream-json --output-format stream-json --verbose \
 - The instructions are those of ASST-8.
 - Boss chooses the ID of a new session, and records it before the process
   starts.
-- `--model` and `--effort` are left out when the user chose the default.
+- `--effort` is left out for a model that has no effort levels.
 - A change of model or effort applies to the next message. A running process is
   told through its input (AGENT-14), and only between turns.
 - `--max-budget-usd` is left out when the task has no limit, and for an

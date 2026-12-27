@@ -73,9 +73,12 @@ different answers.
 each for what Ratchet uses it for (Ratchet's ENG-4):
 `github.com/cockroachdb/errors`, `golang.org/x/term` and
 `github.com/urfave/cli/v3`. The runner's server also uses
-`github.com/evanw/esbuild` to build the page (SERV-8). `github.com/onsi/gomega`
-is for tests only. A test walks the imports and fails on any other module. A
-module is added to this list in the change that first uses it.
+`github.com/evanw/esbuild` to build the page (SERV-8), and
+`github.com/SherClockHolmes/webpush-go` to encrypt notifications (SET-6). That
+one needs `github.com/golang-jwt/jwt/v5` and `golang.org/x/crypto`.
+`github.com/onsi/gomega` is for tests only. A test walks the imports of Boss's
+own packages and fails on any other module. A module is added to this list in
+the change that first uses it.
 
 Boss parses no plan and writes to none. It calls Ratchet's library for both. It
 uses Eyeball, git, `gh` and `claude` by their commands.

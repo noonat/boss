@@ -19,7 +19,8 @@ cards.
 - its names (TASK-4), the name of its workspace, and the repositories and the
   starting point that were chosen for it
 - the plan's repository, path and ID, once there is a plan
-- the model, the effort and the cost limit that were chosen for this task
+- the model, the effort and the cost limit that were chosen for this task, and
+  for a build the executor, model, and effort or host of its steps (SET-2)
 - the IDs of its conversation and of the review agent's
 - each review that Boss asked for: its ID, its repository, what it was for, and
   the text that its note promised to publish (TASK-9)
@@ -28,7 +29,8 @@ cards.
 - each answer that the user gave on a card, with its ID, and whether Boss has
   carried it out, and a stop
 - the card that the task had last: its kind, the time since which it waits, and
-  whether a notification was sent
+  whether a notification was sent, and the pull requests for which one was sent
+  (SET-5)
 - how the last run and the last landing ended, and how much its runs have cost
 - each decision and comment from Eyeball, and whether the agent has it
 - when and why the task ended.
@@ -282,10 +284,10 @@ Before each run, Boss:
    commits it
 3. writes `commits`, `approval: eyeball` and the limits of a run to the
    workspace's `ratchet.json`, from the settings
-4. passes the ID of the review that approved the plan, and the model and effort
-   of the step agents. For a Claude Code executor it also passes what is left of
-   the task's limit as `--max-cost`. Ratchet refuses that for a local executor
-   (Ratchet's RUN-17).
+4. passes the ID of the review that approved the plan, and the executor, the
+   model and the effort or the host of the step agents (SET-2). For a Claude
+   Code executor it also passes what is left of the task's limit as
+   `--max-cost`. Ratchet refuses that for a local executor (Ratchet's RUN-17).
 
 After each run, and after each turn of the build agent, Boss pulls and pushes
 the commits of a plan repository. It does this only when nothing works in the

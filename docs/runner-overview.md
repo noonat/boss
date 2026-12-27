@@ -477,10 +477,11 @@ context, the agent writes its handoff, or an assistant its notes, and Boss
 starts the next session from it (CONV-6). This does not apply to a step agent,
 because Ratchet starts a new session for each attempt.
 
-**A notification** is sent when a card appears. It goes one way, and opens the
-card in Boss. Boss sends none for a review, because Eyeball does, and none for a
-conversation that the user has open on a screen. How it is sent is an open
-question ([open-questions.md](open-questions.md)).
+**A notification** is sent when a card appears, and when a pull request is ready
+to merge. It goes one way, and opens the card in Boss. Boss sends none for a
+review, because Eyeball does, and none while the user is looking at the
+conversation. It is sent by web push to each device that allows it
+([settings.md](settings.md)).
 
 ## Backends
 

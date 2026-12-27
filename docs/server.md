@@ -261,6 +261,7 @@ it needs, and the browser connects an event stream again by itself.
 | --- | --- |
 | The size of the records of running agents (AGENT-2) and of runs (TASK-7) | 10 times a second |
 | The files that git changes with a commit, in the worktrees of open tasks, and the plans of open tasks: only whether they have changed | every 10 seconds |
+| The two files with the settings (SET-1): whether they have changed | every 10 seconds |
 | The complete state of the task that a page shows, with uncommitted files | every 10 seconds |
 | The complete state of every open task | every minute with a page open, and every 5 minutes without one |
 | The plan repositories, with a fetch | when a page shows the project, and every 5 minutes while it does |
@@ -321,8 +322,8 @@ Node is missing, the tests that need it are skipped and say so, and GitHub
 Actions always runs them.
 
 The built files have a hash in their names, and the browser keeps them. The
-first document is asked for each time. The version of the page is a hash of all
-its files.
+first document, the service worker and the manifest (SET-6) have fixed names,
+and are asked for each time. The version of the page is a hash of all its files.
 
 When the hello has another version than the page, the page loads itself again as
 soon as no text is being typed and no action waits for its answer. Until then,

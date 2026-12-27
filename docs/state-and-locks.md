@@ -32,6 +32,7 @@ The state folder holds:
 | `conversations/<ID>/` | The record of one conversation of the runner (AGENT-2) |
 | `tasks/<ID>.json`, `tasks/<ID>/` | The record of one task of the runner (TASK-1), and the events of its runs (TASK-7) |
 | `assistant/` | The folder in which Boss's assistant runs, with its notes (ASST-6) |
+| `devices.json` | The devices that get notifications, and the keys for them (SET-6). Its mode is 0600 |
 | `server.json` | The address on the tailnet (SERV-3) |
 | `server.log`, `server.log.1` | The log of the runner's server (SERV-9), and on macOS `service.log` (SERV-2) |
 | `sockets/` | One Unix socket for each running agent (AGENT-2) |

@@ -18,6 +18,7 @@ Ratchet's requirements define the plan file itself.
 | `folder` | The folder that holds the projects, from the repository's root. The default is the root. |
 | `with_code` | Required. `true` when the repository also holds code, and `false` when it holds only plans. |
 | `project_branches` | An object that maps a project's name to its project branch (HOME-5) |
+| `project_code` | An object that maps a project's name to its code repositories, for the runner (SET-3) |
 
 With `with_code` set to `false`, the repository is a **plan repository**, and
 its changes follow HOME-4. With `true`, plans are part of the code's changes:
