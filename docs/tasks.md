@@ -15,7 +15,8 @@ cards.
 
 - the kind, the project, and the goal in the words it was created with, with the
   idea in `TODO.md` that it came from, if any
-- who created it, the user or an assistant, and when
+- who created it, the user, an assistant or a delegate, from which proposal,
+  with its origin, and when
 - its names (TASK-4), the name of its workspace, and the repositories and the
   starting point that were chosen for it
 - the plan's repository, path and ID, once there is a plan
@@ -26,11 +27,13 @@ cards.
   the text that its note promised to publish (TASK-9)
 - for each approved plan review, the `ready` row that was approved
 - the findings of the review agent, and the commits it read
-- each answer that the user gave on a card, with its ID, and whether Boss has
-  carried it out, and a stop
-- the card that the task had last: its kind, the time since which it waits, and
-  whether a notification was sent, and the pull requests for which one was sent
-  (SET-5)
+- each answer that the user gave on a card, with its ID, the channel, the
+  delegate that carried it if any, and whether Boss has carried it out, and a
+  stop, with who asked for it and its origin
+- the card that the task had last: its instance ID, its kind, the time since
+  which it waits, and whether a notification was sent, suppressed by a
+  delegate presentation, or not needed, and the pull requests for which one was
+  sent (SET-5, EXT-6)
 - the total time in which the task has had a card
 - how the last run and the last landing ended, and how much its runs have cost
 - each decision and comment from Eyeball, and whether the agent has it
