@@ -71,7 +71,7 @@ before the receipt is in the record, the agent gets the message twice.
 | The task has not started, because its workspace is being created or it is `queued` or `waiting` | It waits until the agent starts. |
 | The task is at its cost limit, or Claude Code is not signed in | It waits until the user has raised the limit or signed in. |
 | A handoff is being written (CONV-6) | It waits, and goes to the new session. |
-| The agent's question is open, and the message is not the user's | It waits until the question is answered (CARD-5). |
+| The agent's question is open, and the message is not the user's | It waits until the question is answered (CARD-5). A delegate's message is not the user's for this rule. |
 
 A waiting message shows what it waits for, and can be changed or removed. While
 the user changes it, it is not given to the agent until the user has saved or
@@ -79,8 +79,9 @@ canceled. One that was given shows that the agent gets it after the current
 action. In both cases, a button stops the turn or the run, so that the message
 arrives at once.
 
-A message of the user's needs no slot. One from an assistant or from Boss that
-starts a turn of a task does (the overview's limit on agents).
+A message of the user's needs no slot. One from an assistant, from a delegate
+or from Boss that starts a turn of a task does (the overview's limit on
+agents).
 
 Messages of one author that wait together are sent as one, in the order they
 were written, with an empty line between them. A message of another author
@@ -131,15 +132,20 @@ other message starts with one of these lines:
 | Line | Used for |
 | --- | --- |
 | `[From the assistant of <project>. The user did not write this message.]` | A message of an assistant |
+| `[From the delegate <name>. The user did not write this message.]` | A message of a delegate (EXT-3) |
 | `[From Boss. The user did not write this message.]` | The end of a run, the request for a handoff, *Continue* |
 | `[From Boss. This is the user's answer on a card.]` | An answer to a question |
+| `[From Boss. This is the user's answer on a card, carried by the delegate <name>.]` | An answer that a delegate carried (EXT-7) |
 | `[From Boss. This is the user's decision in review <number>.]` | The verdict and the comments of a review |
 
 The conversation shows the author in the same way, and an answer or a decision
-as the user's.
+as the user's, with the delegate that carried it when one did. The record of a
+message has its author, and for a delegate message also its origin (EXT-3).
 
-Every agent is told that a message under one of the first two lines is never an
-answer or an approval of the user's, and that one under the last two is.
+Every agent is told that a message under one of the first three lines is never
+an answer or an approval of the user's, and that one under the last three is.
+A delegate message that quotes the user is still a delegate message. The quote
+is marked as a quote (EXT-8), and it is not an answer or an approval.
 
 **Reason.** An agent sees each message in the same form as the user's. In one
 tool, an agent took a message that the tool had written for the user's
@@ -156,6 +162,8 @@ mistake less likely. The rules that protect approvals do not depend on it
 - A test fails when Boss can send text to an agent without an author.
 - An assistant's message that contains the line of an answer still starts with
   the assistant's line, and is shown as the assistant's.
+- A delegate's message that contains the line of an answer still starts with
+  the delegate's line, and is shown as the delegate's.
 
 ### CONV-4. Commands that change the session are refused
 

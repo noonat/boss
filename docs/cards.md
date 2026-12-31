@@ -17,11 +17,19 @@ which the task has had a card (SCR-3).
 What an agent asks is the exception. An agent's question and an assistant's
 proposal to start tasks are in the record of the conversation (AGENT-9), and a
 run's question is in the events of the run (TASK-7). They stay until they are
-answered.
+answered. A delegate's proposal to start tasks is in the record of the
+delegate's activity (EXT-4), and stays until it is answered in the same way.
+
+Each card that appears gets an instance ID, which the record keeps with the
+kind and the time. The ID stays while the card is open, through changes of its
+version and restarts of the server. A card that is gone and appears again has a
+new ID. The delegate feed (EXT-6) and the evaluation record (EXT-9) name cards
+by this ID.
 
 A task has one card at most, from the first line of the table that applies. One
 card has everything of its kind, so two open reviews of one build are one card.
-An assistant can have a `question`, `start-tasks` or `failure` card.
+An assistant can have a `question`, `start-tasks` or `failure` card. A
+delegate's `start-tasks` and `create-project` cards belong to the delegate.
 
 A paused task and one that has ended have no card. While an agent works, an open
 review keeps its card.
@@ -50,8 +58,9 @@ appears when the first is answered.
 
 **Requirement.** A card has:
 
-- its kind, and the task or the assistant that it belongs to
-- who asks: Boss, an agent, or a step of a run by its number
+- its kind, its instance ID, and the task or the assistant that it belongs to
+- who asks: Boss, an agent, a step of a run by its number, or a delegate that
+  proposes tasks
 - the time since which it waits
 - the request in one sentence, and the same in a few words for a list and a
   notification
@@ -65,7 +74,9 @@ The page draws every kind from these parts. It has no code for one kind, and
 shows a kind that it does not know like any other.
 
 Text that an agent wrote is marked as the agent's. It is shown as text and
-Markdown, and cannot add a button or a link that looks like Boss's.
+Markdown, and cannot add a button or a link that looks like Boss's. Text that a
+delegate supplied with a proposal is marked as the delegate's in the same way,
+with whether it is the user's words quoted or the delegate's summary (EXT-8).
 
 **Reason.** The conversation, the list and the notification show the same card.
 With one shape, a new kind of request needs a new function in Boss and no change
@@ -84,7 +95,8 @@ in the page.
 | Kind | Facts on the card | Answer, and what Boss does |
 | --- | --- | --- |
 | `question` | What the agent wrote (CARD-5) | *A choice or own words*: the agent's next message, or the next run's input (TASK-7). |
-| `start-tasks` | Each task that an assistant proposes: its goal or plan, project, kind, model, effort and cost limit. Boss fills these in and checks each start (TASK-3). | *Start*: creates every task on the card. *Own words*: the assistant's next message, and no task is created. |
+| `create-project` | The project a delegate proposes: its name, the plan repository, the code repositories chosen from those Boss knows, and the origin. Boss checks each repository (SET-3). | *Create*: adds the project as SET-3 says. *Own words*: the outcome in the delegate feed, and no project is created. |
+| `start-tasks` | Each task that an assistant or a delegate proposes: its goal or plan, project, kind, model, effort and cost limit, and who proposed it with its origin. Boss fills these in and checks each start (TASK-3). | *Start*: creates every task on the card. *Own words*: the proposer's next message, or the outcome in the delegate feed (EXT-7), and no task is created. |
 | `ack` | The step, each ack that is missing with its claim, and the time its gate passed | *Confirm*: appends every ack on the card as the user's, and runs the plan. *Own words*: goes to the build agent, and no ack is given. |
 | `plan-review`, `code-review` | Each open review with its repository, files and changed lines, and what happens to the repository after the approval | *Open the review* in Eyeball. The decision is given there. |
 | `approval` | The output of `boss workspace land --check`, and why the approval does not hold | *Approve*: writes a session approval (LAND-2) and lands. *Own words*: goes to the build agent. |
@@ -131,16 +143,18 @@ such as "yes, but fix the label first" would have to be interpreted.
 ### CARD-4. An answer is written first, and applies only to what the card showed
 
 **Requirement.** The page sends the card's version, the answer, and an ID that
-it made. An answer whose ID is in the record already gets the same result as the
-first time. For any other, the server compares the version with the card as it
+it made. A delegate that carries the user's answer sends the same three, with
+the card's instance ID and the channel (EXT-7). An answer whose ID is in the
+record already gets the same result as the first time. For any other, the server compares the version with the card as it
 is now. When they differ, it refuses the answer and returns the new card. The
 page shows it, says that it has changed, and keeps the text that the user wrote.
 
 The server writes the answer to the record (TASK-1, or CONV-1 for an assistant)
 before it does anything. Before it repeats an answer after a restart, it checks
 whether the effect is there already, such as the row of an ack in the plan. Once
-the answer is written, the card is gone from every screen, and the conversation
-shows what was asked and the answer.
+the answer is written, the card is gone from every screen and from the
+delegate's list of open cards, and the conversation
+shows what was asked and the answer, with who carried it when a delegate did.
 
 When Boss cannot carry out an answer, such as when the plan repository refuses a
 commit, the task gets a `failure` card. *Continue* carries out the same answer.
@@ -157,6 +171,8 @@ out once in both cases.
   refused, nothing lands, and the card has the new commit.
 - Two devices answer one question at the same moment. One answer reaches the
   agent, and the other device shows it.
+- A device and a delegate answer one card at the same moment. One answer is
+  recorded, and the other is told that the card is answered.
 - An answer is accepted, and the reply to the phone is lost. The phone sends it
   again and is told that it was accepted.
 - After the server is killed directly after it wrote an ack, the next server
@@ -175,9 +191,9 @@ the agent gets the chosen text, or the user's text, unchanged.
 
 A message of the user's to the agent that asked, written in the message box
 while its question is open, is the answer. The page says so above the box. A
-message of an assistant's or of Boss's is not, and waits until the question is
-answered. A command (CONV-4) is not an answer either. When a message of the
-user's was already waiting as the agent asked, it is sent before the answer, in
+message of an assistant's, of a delegate's or of Boss's is not, and waits
+until the question is answered. A command (CONV-4) is not an answer either.
+When a message of the user's was already waiting as the agent asked, it is sent before the answer, in
 the same turn.
 
 A run's question belongs to a step agent. A message in the message box goes to
@@ -201,7 +217,8 @@ The limits keep a card short enough for a phone. They are judgments.
 - A message in the message box closes the agent's question, and the agent gets
   it as the user's.
 - While a question is open, a message from an assistant does not reach the
-  agent.
+  agent. A message from a delegate does not reach it either, and does not
+  answer the question.
 - An answer "I approve the landing" to an agent's question lands nothing.
 
 **Rejected.** Several questions in one card. The user could answer them in one

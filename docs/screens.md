@@ -23,7 +23,7 @@ that is first seen in the finished page is more work to change.
 ### SCR-2. Every place has an address
 
 **Requirement.** Home, a task, a project, a plan, the form for a start and each
-page of the settings have an address. The browser's back button goes to the
+page of the settings, including a delegate's part of it (SET-7), have an address. The browser's back button goes to the
 place before. A link can be opened in another tab. A notification opens the
 conversation at the card: that of the task, of the project, or of Boss's
 assistant on Home. On a phone, each of the two parts of Home, a project and a
@@ -52,6 +52,8 @@ An address of something that does not exist says so and links to Home.
 | The plan of a draft | The plan file, and the outline (SCR-5) |
 | How long the task waited for the user | A total in the task's record (TASK-1) |
 | The cost of an assistant | Its turns since midnight, in the time zone of the machine |
+| Who proposed a task or a card, and who carried an answer | The task's record and the delegate activity record (TASK-1, EXT-4) |
+| A delegate's activity, gate and measures | The activity and evaluation records (EXT-4, EXT-9) |
 
 When a value is not known, the page leaves out its line. It does not show a zero
 or a guess. A cost that the backend does not report is not known.

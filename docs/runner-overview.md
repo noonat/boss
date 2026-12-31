@@ -22,11 +22,21 @@ user answers it there.
 until it needs a decision that only the user can make. Restarting Boss's server
 does not stop it.
 
+**O5. The user can work through an assistant outside Boss.** The goal is that
+about 90 percent of the user's actions in Boss happen by talking to a delegate,
+away from a desk, and the page is for focused sessions with a project. Work
+that needs the user accumulates between those sessions, and clearing it in a
+sit-down session is expected. The failure is detail work that demands the user
+outside such a session, at work, away or driving. A delegate keeps background
+work moving between sessions, proposes work and carries the user's answers,
+without becoming the user and without replacing the assistants inside Boss
+([external-assistant.md](external-assistant.md)).
+
 Four principles apply, after the four in [overview.md](overview.md):
 
 **P5. An agent asks, and the user decides.** An agent may not approve a plan or
 a landing, give an ack, discard files or answer another agent's question to the
-user. This holds for assistants too.
+user. This holds for assistants too, and for an external delegate.
 
 **P6. A state is computed when it is read.** Boss works out a task's state from
 the plan, what Ratchet reports about its run, git, Eyeball and the processes
@@ -49,7 +59,8 @@ signing in to Claude Code and GitHub on the machine are the exceptions.
 | draft task | A task that writes or revises one plan. |
 | build task | A task that works through one approved plan and lands the result. |
 | assistant | A long-lived agent that explores, plans and creates tasks. There is one for each project, and one for all of Boss. An assistant is not a task. |
-| conversation | The messages between the user and one agent. Each task has one, and so does each assistant. |
+| delegate | A long-lived assistant outside Boss that the user talks to in another place. It reaches Boss through Sarge, with scopes, and is not the user, an assistant or a task ([external-assistant.md](external-assistant.md)). |
+| conversation | The messages between the user and one agent. Each task has one, and so does each assistant. A delegate's messages to a task or an assistant are in that conversation, marked as the delegate's. |
 | card | One request to the user, with what is asked and the ways to answer it ([Cards](#cards)). |
 | backend | The program that runs an agent, behind an interface of Boss's ([Backends](#backends)). Claude Code is the first. |
 | keeper | The small process that runs one agent and records what it does ([agents.md](agents.md)). |
@@ -206,8 +217,11 @@ user decide what to work on, and has no code.
 An assistant acts only when the user writes to it. It is not woken when a task
 ends, and does not start the next build by itself. That would keep the queue
 moving while the user is away, but it would also spend money unattended and
-finish work faster than the user can review it. It may be added later as a
-setting for each project.
+finish work faster than the user can review it. A delegate is the exception: it
+checks Boss on its own schedule, under a wake policy and budgets that the user
+sets for each project (EXT-5). A proposal from a delegate still needs the
+user's answer on a card before it spends anything, so the reason for the rule
+holds while the rule itself is changed for the delegate alone.
 
 **An assistant uses many sessions, one after another.** A session's context
 fills up, and every call then costs more. When a session gets long, the
@@ -238,6 +252,13 @@ message.** Boss marks the message as the assistant's. It is never taken as the
 user's answer, ack or approval. Tasks do not send messages to each other, or to
 an assistant.
 
+**A delegate stands outside this.** It has no workspace and no code. It reads
+tasks, queues and cards, proposes tasks on a card, and presents cards to the
+user in another place. Boss's assistant remains the assistant inside Boss that
+sees every project, and a project's assistant remains the keeper of its queue.
+The delegate adds context and timing from outside Boss. It does not take over
+either assistant, and Boss works without it.
+
 ## Cards
 
 **A card is the one way that Boss and its agents ask the user for something.**
@@ -250,7 +271,8 @@ in one place closes it in the other.
 | --- | --- | --- |
 | `reply` | A task's agent ended its turn, and nothing it started is still running | Answers, or closes the task |
 | `question` | An agent or a run asks something | Picks an answer, or writes one |
-| `start-tasks` | An assistant proposes tasks | Starts them, or says what to change |
+| `start-tasks` | An assistant or a delegate proposes tasks | Starts them, or says what to change |
+| `create-project` | A delegate proposes a project | Creates it, or says what to change |
 | `ack` | A step waits for acks | Gives them, or says what is wrong |
 | `plan-review` | A plan is in review, or a run needs one that is not approved | Reviews it in Eyeball |
 | `code-review` | A build is in review | Reviews it in Eyeball |
@@ -273,8 +295,8 @@ user's answer creates them.
 **A card that approves something shows facts that Boss read itself.** For a
 landing, these are the files, the commits and the target. An agent can add its
 own words, and they are marked as the agent's. An agent can create only a
-`question`, and an assistant also `start-tasks`. An answer to a question is
-never an approval or an ack. Otherwise an agent could describe a change wrongly
+`question`, and an assistant or a delegate also `start-tasks`. An answer to a
+question is never an approval or an ack. Otherwise an agent could describe a change wrongly
 and get it approved.
 
 **An answer applies to what the card showed.** When that has changed, such as a
@@ -292,31 +314,37 @@ be interpreted by the agent.
 For the runner and its agents, this table replaces the one in
 [overview.md](overview.md) where they differ:
 
-| Action | User | Assistant | Task's agent | Review agent | Boss |
-| --- | --- | --- | --- | --- | --- |
-| Create a workspace, and remove one when no file would be lost | yes | no | no | no | for a task |
-| Change `TODO.md` | yes | a project's | yes | no | no |
-| Change a plan's priority | yes | a project's | yes | no | no |
-| Add, change or remove a repository or a project | yes | no | no | no | no |
-| Change Boss's settings, or install and stop the server | yes | no | no | no | no |
-| Create a draft task | yes | proposes it on a card | no | no | no |
-| Start a build of an approved plan | yes | proposes it on a card | no | no | no |
-| Continue a run that is blocked or failed | yes | no | when the user asks | no | no |
-| Send a task a message | yes | yes | no | no | no |
-| Change code | yes | no | yes, and a draft undoes it | no | no |
-| Approve a plan or a landing | yes | no | no | no | no |
-| Ask the user with a card | no | yes | yes | no | yes |
-| Give an ack, or answer a question | yes | no | no | no | no |
-| Discard files, or commits that are nowhere else | yes | no | no | no | no |
-| Land approved work | yes | no | yes | no | yes |
-| Raise a limit on cost or on agents | yes | no | no | no | no |
-| Stop or close a task | yes | when the user asks | no | no | no |
+| Action | User | Assistant | Delegate | Task's agent | Review agent | Boss |
+| --- | --- | --- | --- | --- | --- | --- |
+| Create a workspace, and remove one when no file would be lost | yes | no | no | no | no | for a task |
+| Change `TODO.md` | yes | a project's | no, asks the project's assistant | yes | no | no |
+| Change a plan's priority | yes | a project's | no, asks the project's assistant | yes | no | no |
+| Add, change or remove a repository | yes | no | no | no | no | no |
+| Create a project | yes | no | proposes it on a card | no | no | no |
+| Change or remove a project | yes | no | no | no | no | no |
+| Change Boss's settings, or install and stop the server | yes | no | no | no | no | no |
+| Create a draft task | yes | proposes it on a card | proposes it on a card | no | no | no |
+| Start a build of an approved plan | yes | proposes it on a card | proposes it on a card | no | no | no |
+| Continue a run that is blocked or failed | yes | no | no | when the user asks | no | no |
+| Send a task a message | yes | yes | yes, marked as the delegate's | no | no | no |
+| Change code | yes | no | no | yes, and a draft undoes it | no | no |
+| Approve a plan or a landing | yes | no | no | no | no | no |
+| Ask the user with a card | no | yes | proposes tasks on a card | yes | no | yes |
+| Give an ack, or answer a question | yes | no | no, carries the user's answer (EXT-7) | no | no | no |
+| Discard files, or commits that are nowhere else | yes | no | no, carries the user's answer (EXT-7) | no | no | no |
+| Land approved work | yes | no | no | yes | no | yes |
+| Raise a limit on cost or on agents | yes | no | no, carries the user's answer (EXT-7) | no | no | no |
+| Stop or close a task | yes | when the user asks | when the user asks | no | no | no |
 
 **The user decides in Boss or in Eyeball, and not through an agent.** In a
 session at a terminal, Claude Code asks the user before it runs an approve
 command (INST-5). The runner's agents have no terminal, and Claude Code then
 refuses such a command (measured, see INST-5). So the user gives an ack,
-approves a landing that has no review, or discards files in the page.
+approves a landing that has no review, or discards files in the page. A
+delegate may present the card elsewhere and carry the user's answer back,
+bound to the version of the card that was shown, for the kinds the user has
+allowed (EXT-7). The decision is still the user's, and the record says who
+carried it and on which channel.
 
 Only the user adds or changes a repository in the runner, because its settings
 decide which changes need an approval.
@@ -328,7 +356,8 @@ machine could do the same through the server's port. An agent on the machine
 could reach the page and approve its own work, which its instructions forbid and
 nothing prevents. Sarge, a proxy that signs users in, is meant to replace this.
 Boss therefore decides who is asking in one place, so that no screen or action
-has to change.
+has to change. A delegate is identified through Sarge from the start, as its
+own principal with scopes (EXT-1), and never through the page.
 
 ## The states
 
@@ -422,7 +451,7 @@ Each setting applies in one of three places:
 | Applies to | Settings |
 | --- | --- |
 | All projects | The model and effort of each kind of agent, the limits, who commits, Ratchet's limits for a run, what to be notified about, the workspace folder and the branch prefix |
-| One project | Its code repositories and its project branch (HOME-5) |
+| One project | Its code repositories and its project branch (HOME-5), and the wake policy of a delegate for it (EXT-5) |
 | One repository | Its remote, description, plans, landing method and target (REPO-1, REPO-3) |
 
 The kinds of agent are the draft agent, the build agent, the step agents, the
@@ -472,6 +501,15 @@ each further attempt (Ratchet's RUN-17). At the limit, Boss starts nothing new
 for the task. An agent whose backend reports no cost, such as a model on the
 user's own machine, is not limited.
 
+**Model use is measured by role.** Every turn and run records its role, its
+activity, its model class, its tokens and its time, and waiting time is
+recorded by what the work waited for. Judgment work defaults to an
+allowance-limited model and volume work to a local model, work does not stop
+only because an allowance ran out, and local slots are scheduled with
+assistants last. Lookbacks over 1, 2, 4 and 6 weeks price each role on a
+candidate hosted model against a monthly budget cap, so that paying for a
+role is decided from records ([model-use.md](model-use.md)).
+
 **A new session starts before the context is full.** At a set share of the
 context, the agent writes its handoff, or an assistant its notes, and Boss
 starts the next session from it (CONV-6). This does not apply to a step agent,
@@ -481,7 +519,9 @@ because Ratchet starts a new session for each attempt.
 to merge. It goes one way, and opens the card in Boss. Boss sends none for a
 review, because Eyeball does, and none while the user is looking at the
 conversation. It is sent by web push to each device that allows it
-([settings.md](settings.md)).
+([settings.md](settings.md)). A delegate may also present the card outside
+Boss. Whether that presentation replaces the notification is a setting, and
+Boss sends the notification when no presentation is recorded in time (EXT-6).
 
 ## Backends
 
@@ -531,3 +571,6 @@ The commands of the core do not need the server.
 - **A review tool of its own.** Eyeball has that job.
 - **A second backend in the first version.** Conversations use Claude Code. A
   build can still run with Ratchet's `local` executor.
+- **The delegate itself.** Boss specifies the interface a delegate uses and
+  the measures for it. The assistant outside Boss, its memory and its schedule
+  belong to another tool.

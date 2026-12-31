@@ -106,7 +106,9 @@ When the user has another proxy in front of the server, its address goes into
 trust. A page needs that for web push, for copying text and for being installed.
 
 The connection through Tailscale can be replaced without a change to the server.
-Sarge is meant to take its place.
+Sarge is meant to take its place. Sarge is also the only way a delegate reaches
+Boss (EXT-1). The server still listens on `127.0.0.1` only, and a delegate
+request arrives from Sarge on that address with Sarge's assertion (EXT-2).
 
 **Acceptance.**
 - With another entry of `tailscale serve` on the machine, installing and
@@ -136,8 +138,13 @@ Sarge is meant to take its place.
 The checks apply to every address, including the event stream and those that do
 not exist. A request that only reads changes nothing.
 
-After the checks, one function says who is asking. In this version the answer is
-always the user. Every action gets the answer from there and records it.
+After the checks, one function says who is asking. For a request to the page
+the answer is the user. For a delegate request it is the named delegate, from
+Sarge's assertion (EXT-2), and the checks in the table are replaced by the
+assertion checks of EXT-2 for that path alone. The page's checks are not
+weakened by the delegate path, and a delegate request that fails its assertion
+checks is refused before anything reads it. Every action gets the answer from
+there and records it.
 
 The page has a content security policy that allows every kind of content, images
 included, from the server only. The policy also stops other pages from showing
@@ -167,7 +174,10 @@ The agents' instructions forbid it (ASST-9).
 Other accounts on the same machine can open the port too, and act as the user.
 The state folder is closed to them (LOCK-1), and the page is not. This is
 accepted for the same reason and until the same time: Boss is meant for a
-machine with one user, and Sarge will sign users in.
+machine with one user, and Sarge will sign users in. The acceptance does not
+extend to the delegate path. A delegate's scopes are narrower than the user's
+rights, so a forged assertion would give a local process a recorded identity
+that is not its own, and EXT-2 refuses it.
 
 An image in an agent's text could send data to another site through its address,
 so the policy covers images.
@@ -177,6 +187,8 @@ Tailscale's Funnel would make the page public, and Tailscale marks its requests.
 **Acceptance.**
 - A test sends each case to every address that the server has, and takes the
   list of addresses from the program.
+- A delegate request with a forged assertion is refused on every address, and
+  a page request with delegate headers gains no delegate right.
 - The page's own requests pass, through `127.0.0.1` and through the address in
   the settings.
 - An agent's text with a `<script>` and an image from another site is shown. The
@@ -184,7 +196,8 @@ Tailscale's Funnel would make the page public, and Tailscale marks its requests.
 
 ### SERV-5. An action is done once, and its answer says what happened
 
-**Requirement.** The page creates an ID for each action. The server writes the
+**Requirement.** The page creates an ID for each action. A delegate does the
+same for each of its operations (EXT-3). The server writes the
 action to the record first and then answers (CONV-1, CARD-4, TASK-3). An action
 whose ID it knows gets the first answer again, and is not done twice.
 
@@ -228,6 +241,9 @@ changed, and not what it is now:
 
 The hello is the first event of each connection. The server adds the connection
 to its list before it sends the hello.
+
+This stream is for the page. A delegate polls its own feed with a cursor
+(EXT-6), which keeps events that this stream joins or drops.
 
 Events of the same kind for the same thing are joined while the connection is
 busy. The page has one read in progress for each thing, and starts another one
@@ -382,8 +398,10 @@ At its start, the server:
 A task whose record cannot be read is shown with the error, and the others work.
 
 The server writes a log to `server.log` in the state folder: each start and
-stop, each action with its ID and its result, each agent and run that it starts,
-and each error. It has no text of messages and no output. At 10 MB, the log is
+stop, each action with its ID and its result, each delegate operation with the
+delegate, its origin and its result, each agent and run that it starts,
+and each error. It has no text of messages, no context from a delegate, no
+credential and no output. At 10 MB, the log is
 renamed to `server.log.1`, which replaces the one before.
 
 **Reason.** A server that starts work before it knows what is running could

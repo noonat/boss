@@ -26,7 +26,7 @@ that names it. The page shows the error. Until it is fixed, the server uses the
 settings it read last, starts no new task, and refuses to save. A server that
 starts with such a file starts no agent. The commands of the core check their
 own keys and the names of the others. A wrong value under `models`, `limits`,
-`runs` or `notify` does not stop them.
+`runs`, `notify`, `delegate` or `model_use` does not stop them.
 
 **Reason.** The files hold only what the user chose, so the user can copy them
 to another machine (REPO-1). A default that is not in the file can change with a
@@ -63,6 +63,14 @@ and the workspace folder and the branch prefix belong to both parts.
 | `workspaces`, `branch_prefix` | those of WORK-1 | new workspaces |
 | `server.port` | 8420 | the next start of the server. `boss server install --tailnet` also changes the entry of Tailscale (SERV-3) |
 | `server.address` | none | at once |
+| `delegate.<name>.enabled`, `delegate.<name>.projects`, `delegate.<name>.relay`, `delegate.<name>.notify`, `delegate.<name>.proposal_budget`, `delegate.<name>.steer_budget` | those of EXT-5 | at once |
+| `model_use.class.<role>`, `model_use.fallback.<role>` | those of MODEL-5 | the next turn or run of that role |
+| `model_use.local_slots` | 1 | at once, for work that has not started |
+| `model_use.assistant_starvation` | 30 minutes | at once |
+| `model_use.escalation.attempts`, `model_use.escalation.budget` | those of MODEL-6 | the next escalation |
+| `model_use.allowance.window`, `model_use.allowance.reset` | none, reported by the backend when it reports them (MODEL-4) | at once |
+| `model_use.paid_cap` | none. No paid hosted work starts while it is not set | at once |
+| `model_use.candidates` | none. Candidate hosted models with entered prices and their dates (MODEL-8) | at once |
 
 `limits.agents`, `runs.attempts` and `runs.operations` are whole numbers of 1 or
 more. The cost limits are more than 0. The context is from 20 to 95.
@@ -119,7 +127,9 @@ more thought than a step whose files and gate are given.
 
 **Requirement.** Boss's page lists every project that has been pushed (HOME-6),
 and every one in `project_code`. Creating a project on the page adds it to
-`project_code`. Its folder is made with the first plan or the first idea.
+`project_code`. A project that a delegate proposed is added in the same way
+when the user answers its `create-project` card (EXT-3). The card can name
+only repositories that Boss already knows. Its folder is made with the first plan or the first idea.
 
 A project that has no code repositories in the list says so on its page, and
 offers to choose them. Until then it has no assistant, and a draft has to be
@@ -182,7 +192,11 @@ assistant's answer without a card has none either.
 
 The notification has the name of the task and of the project, and the card's
 request in a few words. A tap opens the conversation at the card (SCR-2), in a
-window of Boss that is open or in a new one. When the card is gone by then, the
+window of Boss that is open or in a new one. It opens that card, at its
+current version, and not Home. No answer is given from the notification
+itself. Some browsers and installed web apps ignore notification action
+buttons, and an answer has to apply to what the card showed in any case
+(CARD-4), so the tap is a deep link to the decision and never the decision. When the card is gone by then, the
 page shows what the task does now.
 
 Boss sends it 2 seconds after the card has appeared (CARD-6). When the user is
@@ -204,6 +218,12 @@ The record of a task says for its card, and for each pull request, whether a
 notification was sent (TASK-1). For the two causes above, `devices.json` says it
 (SET-6).
 
+A delegate presentation affects this as EXT-6 says. Under the default, web push
+is unchanged and the user may be told by both. Under `instead`, a presentation
+recorded before the notification is sent suppresses it, and a card with no
+presentation recorded within 15 minutes is notified as above. The record says
+which of these happened, so that duplicate telling can be measured (EXT-10).
+
 **Reason.** A pull request that is ready to merge has no card, because nothing
 waits in Boss. The user still has to merge it, and Boss is the first to know
 that it was opened.
@@ -223,6 +243,8 @@ When the usage limit is reached, each task that works fails within minutes.
   when the server is restarted in between.
 - A card that was answered on the computer is tapped on the phone. The page
   shows the task and no error.
+- With a delegate set to `instead`, a presented card sends no notification and
+  an unpresented one sends one after 15 minutes.
 
 ### SET-6. Notifications are sent by web push, to each device that allows them
 
@@ -272,3 +294,29 @@ together would be hard to see.
 **Rejected.** A command that the user configures. It would work with any
 service, but the user would first have to set one up, and its text would pass
 through that service in the clear.
+
+### SET-7. The delegate settings show activity, gates and measures
+
+**Requirement.** The settings page has a part for each delegate: whether it is
+enabled, its projects and wake policies, the card kinds it may carry answers
+for, its notification setting and budgets (EXT-5), its recent activity and
+refusals (EXT-4), the gate for the next policy with the counts behind it, and
+the measures of EXT-10 for the current phase and the baseline.
+
+Only the user changes these settings. Raising a policy past a gate that is not
+met asks for a confirmation and records the override (EXT-11). Disabling a
+delegate takes effect at once. The page also holds the weekly worth-it rating
+and the period notes of EXT-11, and a way to export and delete the evaluation
+record (EXT-9).
+
+**Reason.** A delegate acts while the user is elsewhere, so its settings, its
+activity and the evidence for expanding it belong in one place that the user
+can check. A gate shown without its counts would ask for trust in a rate that
+may rest on four proposals.
+
+**Acceptance.**
+- With a delegate at `report` and three presentations, the gate for `propose`
+  shows the counts and says that it is not yet decidable.
+- Disabling a delegate in the page refuses its next request.
+- A rating and a period note entered in the page appear in the evaluation
+  summary beside the period they belong to.
