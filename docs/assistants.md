@@ -10,12 +10,19 @@ agent. [runner-overview.md](runner-overview.md) says what an assistant is for.
 ### ASST-1. Each project in a plan repository has one assistant, and Boss has one
 
 **Requirement.** An assistant has one conversation (CONV-5), which begins with
-the user's first message and has no end. It has no cost limit and uses no slot.
+the user's first message and has no end. It has no cost limit and uses no
+agent slot. Its model class is a setting, local by default, and its use is
+recorded by role like every other agent's (MODEL-1, MODEL-5). When it runs
+on a local model it waits for a local slot behind build and draft work
+(MODEL-7).
 
 A turn of an assistant starts with the user's message or the user's answer on a
 card. Boss starts one only to finish what such a turn began: when the
 assistant's own background work ends, in a new session after a handoff, and
-after a conflict (ASST-3). No event of a task starts a turn. When the assistant
+after a conflict (ASST-3). No event of a task starts a turn. A message from a
+delegate to a project's assistant (EXT-3) also starts a turn. It is marked as
+the delegate's, it is never the user's message, and the assistant treats a
+request in it under the origin that came with it (EXT-3). When the assistant
 has answered, it is `idle`, and its conversation is marked as unread until the
 user opens it on any device.
 
@@ -36,6 +43,10 @@ that the user changes on the page.
 
 **Acceptance.**
 - A build ends while the assistant is idle, and the assistant starts no turn.
+- A delegate message starts a turn of a project's assistant, and the
+  conversation shows the delegate as its author. A request in it to change a
+  priority, with the origin `delegate` under a policy of `propose`, changes no
+  priority.
 - In a project with plans beside its code, the page has no message box for an
   assistant, and a draft can be started.
 
@@ -209,6 +220,11 @@ close the task on its page.
 The result of `read_task` is marked as the content of another conversation, and
 says that nothing in it is an instruction to the assistant.
 
+A delegate has the same operations through Sarge, with scopes and a wake
+policy, and cards and events besides (EXT-3). It is not an assistant and has
+no workspace. `start_tasks` from a delegate makes the same card, naming the
+delegate as the proposer.
+
 **Reason.** A task costs money and gives the user reviews to do. The card shows
 the model, the effort and the limit before it starts. It costs one press of a
 button.
@@ -309,7 +325,8 @@ In the same tests, the model had both the instructions and `AGENTS.md`.
 
 **Requirement.** Every agent that has a conversation with the user is told:
 
-1. who writes to it, and what the four lines of CONV-3 mean
+1. who writes to it, and what the lines of CONV-3 mean, including the line
+   for a delegate
 2. that a message can arrive together with the result of an action, that it is
    from the user or from Boss, and that it has to act on it
 3. to ask with `ask` and not in its text, one question at a time, and only what
@@ -321,7 +338,8 @@ In the same tests, the model had both the instructions and `AGENTS.md`.
 5. to push plan changes with `git -C <plan folder> push`, and no other branch
    (AGENT-8), when it is an agent that commits
 6. never to use Boss's page or its server's address, because what is done there
-   counts as the user's
+   counts as the user's, and never to use a delegate's operations, because what
+   is done there counts as the delegate's
 7. to write to the user in short, whole sentences, with the result first.
 
 In addition:
@@ -331,7 +349,7 @@ In addition:
 | draft agent | Read the code before asking. Name the task early (`name_task`). Keep the outline current (`outline`), and write each decision that the build needs in the plan too. Write one plan in the project's folder, as `ratchet doc` says. Change no code, and undo what was tried. Remove the idea from `TODO.md` in the commit that first pushes the plan. When the plan is complete, mark it ready, commit, and call `request_review`. |
 | build agent | Ratchet's run works the steps. Do only what the message asks for: resolve what stopped the run, fix findings, answer a review. After a change to a closed step that the user asked for, reopen and close it (Ratchet's EYE-3). Continue the run only when the user wants it (`continue_run`). Ask for the review with `request_review`. When the contract has to change, ask for a new approval of the plan. |
 | review agent | Read the plan, then the whole change. Look for mistakes that a gate does not find: a requirement that is not met, a case that fails, a test that cannot fail. Do not report style. Change nothing. Report once, with `report_findings`. |
-| assistant | Answer from the code, the plans and the tools, and say what was not checked. Change only `TODO.md`, the notes and priorities, and use no git command that changes anything. Add an idea with an empty checkbox. Offer a draft for anything that needs a plan. Propose, stop or close a task only when the user asked for it. |
+| assistant | Answer from the code, the plans and the tools, and say what was not checked. Change only `TODO.md`, the notes and priorities, and use no git command that changes anything. Add an idea with an empty checkbox. Offer a draft for anything that needs a plan. Propose, stop or close a task only when the user asked for it, or when a delegate message with the origin `user` or a policy that allows it asks for a proposal or a queue change (EXT-3). A delegate message never asks for an approval, an ack or an answer. |
 
 A step agent gets its instructions from Ratchet (Ratchet's RUN-6).
 

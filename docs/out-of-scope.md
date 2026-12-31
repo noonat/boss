@@ -27,7 +27,8 @@ something has to follow many agents at once, which is the runner's work
 
 **Choosing what to work on next.** `boss project show` lists the plans and their
 status (HOME-6). The user decides which one to start, and the runner's
-assistants can help.
+assistants can help. A delegate can propose what to work on next on a card
+(EXT-3). The user still decides.
 
 ## Belongs to another tool
 
@@ -131,4 +132,16 @@ Repositories have commands because agents add them too.
 (LOCK-5, LOCK-7). It is built for Linux and macOS, with its state on a local
 disk.
 
-**Telemetry.** Boss reports nothing about its own use to anyone.
+**Telemetry.** Boss reports nothing about its own use to anyone. The evaluation
+record for a delegate (EXT-9) stays in the state folder, holds no text, and is
+read, exported and deleted by the user alone.
+
+**The delegate, and the user's context outside Boss.** Boss specifies the
+operations a delegate may use and the measures for them
+([external-assistant.md](external-assistant.md)). The assistant itself, its
+memory, its schedule and what it knows about the user's life belong to another
+tool. Boss stores only the marked fields that an operation carries (EXT-8).
+
+**Signing users in.** Sarge does that, for the user and for a delegate's
+service account. Boss decides who is asking in one place (SERV-4) and checks
+what that principal may do.

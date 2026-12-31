@@ -63,6 +63,11 @@ One layer was rejected. In one tool, merging was approved through the server
 that ran agents, and no command could do it. A user who worked from a terminal
 could create a workspace and could not land it.
 
+An external delegate ([external-assistant.md](external-assistant.md)) belongs to
+the runner. It has no commands of the core and no access to a workspace. The
+table below is about the core, and a delegate is not in it because it can do
+none of these things.
+
 ## The nouns
 
 | Noun | What it is |

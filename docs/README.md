@@ -23,13 +23,15 @@ it.
 | [commands.md](commands.md) | CMD | Commands, flags, refusals and JSON output |
 | [engineering.md](engineering.md) | BLD | How the code is built and tested |
 | [out-of-scope.md](out-of-scope.md) | | What the core leaves out, and why |
-| [runner-overview.md](runner-overview.md) | O3, O4, P5 to P8 | The runner's terms, its tasks and assistants, who may do what, and the states of a task |
+| [runner-overview.md](runner-overview.md) | O3 to O5, P5 to P8 | The runner's terms, its tasks and assistants, who may do what, and the states of a task |
 | [agents.md](agents.md) | AGENT | How the runner starts an agent, talks to it, stops it, and reads what Claude Code reports |
 | [conversations.md](conversations.md) | CONV | What happens to a message, what a conversation records, and when a new session starts |
 | [tasks.md](tasks.md) | TASK | How a task starts, what Boss does next at each point of a draft and of a build, and how a task ends |
 | [cards.md](cards.md) | CARD | Where a card comes from, what each kind shows and does, and what happens to an answer |
 | [assistants.md](assistants.md) | ASST | Where an assistant works and what it can do, how a project's queue is kept, and what every kind of agent is told |
 | [server.md](server.md) | SERV | How the server runs, who can reach it, and how the page stays current |
+| [external-assistant.md](external-assistant.md) | EXT | The external delegate: its identity and scopes, what it may do, how it learns what changed, and how its value is measured |
+| [model-use.md](model-use.md) | MODEL | What Boss records about model use, routing between local and allowance-limited models, escalation, local slots, and pricing a role hosted |
 | [settings.md](settings.md) | SET | Where the settings are stored, what each one is, and how Boss notifies the user |
 | [screens.md](screens.md) | SCR | What the mockups cannot show: where the values on the page come from, addresses, lists, and use on a phone or with a keyboard |
 | [open-questions.md](open-questions.md) | | Every question that is not decided |
